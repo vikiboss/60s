@@ -12,8 +12,9 @@ ENV NODE_ENV=production
 COPY package.json pnpm-lock.yaml ./
 
 # Node.js 25+ 不再内置 corepack，这里直接安装 pnpm 并锁定版本
-# 版本号请与 package.json 中的 packageManager 字段保持一致
-RUN npm install -g pnpm@10.33.0 \
+RUN PNPM_VERSION=$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]") \
+    && echo "Installing pnpm@${PNPM_VERSION}" \
+    && npm install -g "pnpm@${PNPM_VERSION}" \
     && pnpm install --prod --frozen-lockfile
 
 # 复制项目代码到工作目录

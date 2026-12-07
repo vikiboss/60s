@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to agent when working with code in this repository.
 
 ## Project Overview
 
@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development Commands
 
 ### Running the application
+
 ```bash
 # Development mode (port 4398)
 pnpm run dev
@@ -22,6 +23,7 @@ pnpm run docker:run
 ```
 
 ### Common operations
+
 ```bash
 # Update all lockfiles
 pnpm run update-lockfile
@@ -33,6 +35,7 @@ pnpm run release
 ## Architecture
 
 ### Core Structure
+
 - **Entry points**: `deno.ts`, `node.ts`, `bun.ts`, `cf-worker.ts` for different runtimes
 - **Main app**: `src/app.ts` - Oak application with middleware setup
 - **Routing**: `src/router.ts` - centralized route definitions with `/v2` prefix
@@ -40,6 +43,7 @@ pnpm run release
 - **Middlewares**: `src/middlewares/` - cross-cutting concerns (CORS, error handling, encoding)
 
 ### Key Components
+
 - **Common utilities**: `src/common.ts` - shared functions for JSON building, parameter extraction, date formatting
 - **Configuration**: `src/config.ts` - environment-based settings
 - **Encoding middleware**: Handles `encoding` query parameter for response format transformation
@@ -57,6 +61,7 @@ Each API endpoint follows a consistent module pattern:
 5. **Import and add** to router configuration
 
 Example structure:
+
 ```typescript
 export class MyModule {
   async handle(): RouterMiddleware<any> {
@@ -85,6 +90,7 @@ export class MyModule {
 - `markdown` - markdown formatted text for documentation/display
 
 Special formats (only when explicitly needed):
+
 - `image` - redirect to image URL
 - `image-proxy` - proxied image content
 - `html` - HTML encoded output
@@ -111,6 +117,7 @@ const parsedDate = dayjs(timestamp).tz(TZ_SHANGHAI)
 ### Common Patterns
 
 **Response Building:**
+
 ```typescript
 // Success response
 ctx.response.body = Common.buildJson(data)
@@ -127,6 +134,7 @@ if (!param) {
 ```
 
 **Parameter Handling:**
+
 ```typescript
 // Query parameters
 const param = ctx.request.url.searchParams.get('param')
@@ -136,14 +144,16 @@ const largeParam = await Common.getParam('param', ctx.request, true)
 ```
 
 **Web Scraping:**
+
 ```typescript
 // Always use Common.chromeUA for User-Agent
 const response = await fetch(url, {
-  headers: { 'User-Agent': Common.chromeUA }
+  headers: { 'User-Agent': Common.chromeUA },
 })
 ```
 
 **Caching:**
+
 ```typescript
 // Implement caching for expensive operations
 const cache = new Map<string, { data: any; timestamp: number }>()
@@ -168,6 +178,7 @@ if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
 ### Useful Utilities
 
 From `src/common.ts`:
+
 - `Common.buildJson()` - Standard JSON response builder
 - `Common.requireArguments()` - Parameter validation
 - `dayjs` / `TZ_SHANGHAI` - Time operations (prefer over `Common.localeDate()`/`Common.localeTime()`)
