@@ -1,7 +1,7 @@
 {
   "name": "60s-api",
   "type": "module",
-  "version": "2.54.2",
+  "version": "2.54.3",
   "updateTime": "2026/12/07 12:45:06",
   "packageManager": "pnpm@12.15.0",
   "prettier": {
