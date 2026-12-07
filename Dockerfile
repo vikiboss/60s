@@ -8,11 +8,13 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 # 复制项目依赖文件，这里优化了复制步骤，可以利用 Docker 缓存
-COPY package.json pnpm-lock.yaml* ./
+# 注意：锁定文件必须存在，否则 --frozen-lockfile 会直接失败
+COPY package.json pnpm-lock.yaml ./
 
-# 启用 corepack 并预先下载 pnpm 包管理器，减少运行时下载延迟
-# 安装项目依赖，使用 --frozen-lockfile 参数确保锁文件的准确性
-RUN corepack enable && corepack prepare --activate && pnpm install --prod --frozen-lockfile
+# Node.js 25+ 不再内置 corepack，这里直接安装 pnpm 并锁定版本
+# 版本号请与 package.json 中的 packageManager 字段保持一致
+RUN npm install -g pnpm@10.33.0 \
+    && pnpm install --prod --frozen-lockfile
 
 # 复制项目代码到工作目录
 COPY . .
@@ -30,25 +32,17 @@ WORKDIR /app
 # 设置 node 环境变量为生产环境，更高效地运行应用，设置时区为上海
 ENV NODE_ENV=production TZ=Asia/Shanghai
 
-# 安装 curl 用于健康检查，改进安全性，创建一个运行用户，避免以 root 用户运行
-# RUN apk add --no-cache curl && \
-#   addgroup -S nodejs && adduser -S nodejs -G nodejs
-
 # 创建一个运行用户，避免以 root 用户运行
 RUN addgroup -S nodejs && adduser -S nodejs -G nodejs
 
-# 从构建阶段复制整个 app 目录
-COPY --from=builder /app .
+# 从构建阶段复制整个 app 目录，并交给非 root 用户，避免权限问题
+COPY --from=builder --chown=nodejs:nodejs /app .
 
 # 切换到非 root 用户
 USER nodejs
 
 # 指定暴露端口
 EXPOSE 4399
-
-# 设置健康检查指令，使用 curl 检查应用是否正常运行
-# HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-#   CMD curl --silent --fail http://127.0.0.1:4399/health -H 'User-Agent: Docker Health Check' || exit 1
 
 # 运行应用
 CMD ["node", "node.ts"]
