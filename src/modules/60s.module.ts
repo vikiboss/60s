@@ -81,10 +81,11 @@ class Service60s {
     }
   }
 
-  async tryUrl(date: string) {
+  async tryUrl(date: string, forceUpdate = false) {
     const response = await Common.tryRepoUrl({
       repo: 'vikiboss/60s-static-host',
       path: `static/60s/${date}.json`,
+      forceUpdate,
       alternatives: [
         `https://60s-static.viki.moe/60s/${date}.json`,
         `https://60s-static-host.vercel.app/60s/${date}.json`,
@@ -128,7 +129,7 @@ class Service60s {
       const cache = this.#cache.get(date)
       if (cache && !forceUpdate) return cache
 
-      const data = await this.tryUrl(date)
+      const data = await this.tryUrl(date, forceUpdate)
 
       if (data) {
         this.#cache.set(date, data)
