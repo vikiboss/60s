@@ -72,8 +72,8 @@ class ServiceEpic {
       const offer = getFreeOffer(e)
       const { startDate, endDate } = offer || {}
 
-      const promotionStartAt = startDate ? new Date(startDate).getTime() : new Date('1970/1/1')
-      const promotionEndAt = endDate ? new Date(endDate).getTime() : new Date('1970/1/1')
+      const promotionStartAt = startDate ? new Date(startDate).getTime() : 0
+      const promotionEndAt = endDate ? new Date(endDate).getTime() : 0
 
       const originalCover = e.keyImages?.find((e) => e.type === 'OfferImageWide')?.url || e.keyImages[0]?.url || ''
 
@@ -83,9 +83,9 @@ class ServiceEpic {
           ? decodeURIComponent(originalCover.split('?cover=')[1] || '')
           : originalCover
 
-      const isFreePrice = e.price.totalPrice.discountPrice === 0
-      const isMatchStart = new Date(e.effectiveDate).getTime() < Date.now()
-      const isMatchEnd = !e.expiryDate || new Date(e.expiryDate).getTime() >= Date.now()
+      const now = Date.now()
+      const isFreeNow =
+        promotionStartAt > 0 && now >= promotionStartAt && (!promotionEndAt || now < promotionEndAt)
 
       return {
         id: e.id || '',
@@ -95,7 +95,7 @@ class ServiceEpic {
         original_price_desc: e.price.totalPrice.fmtPrice.originalPrice || '暂无价格',
         description: (e.description || '暂无描述').replace('Mystery Game', '神秘游戏'),
         seller: e?.seller?.name || '未知发行商',
-        is_free_now: isFreePrice && isMatchStart && isMatchEnd,
+        is_free_now: isFreeNow,
         free_start: Common.localeTime(promotionStartAt),
         free_start_at: promotionStartAt,
         free_end: Common.localeTime(promotionEndAt),
@@ -110,14 +110,14 @@ export const serviceEpic = new ServiceEpic()
 
 function getFreeOffer(e: GameItem) {
   const promotion =
-    e.promotions?.upcomingPromotionalOffers.find((e) =>
-      e.promotionalOffers.find((e) => e.discountSetting.discountPercentage === 0),
+    e.promotions?.promotionalOffers?.find((p) =>
+      p.promotionalOffers?.some((o) => o.discountSetting.discountPercentage === 0),
     ) ||
-    e.promotions?.promotionalOffers.find((e) =>
-      e.promotionalOffers.find((e) => e.discountSetting.discountPercentage === 0),
+    e.promotions?.upcomingPromotionalOffers?.find((p) =>
+      p.promotionalOffers?.some((o) => o.discountSetting.discountPercentage === 0),
     )
 
-  return promotion?.promotionalOffers.find((e) => e.discountSetting.discountPercentage === 0)
+  return promotion?.promotionalOffers.find((o) => o.discountSetting.discountPercentage === 0)
 }
 
 function compareDate(a: string, b: string) {
