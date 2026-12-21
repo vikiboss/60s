@@ -1,7 +1,7 @@
 name = "60s"
 main = "cf-worker.ts"
-compatibility_date = "2025-11-05"
+compatibility_date = "2026-12-21"
 compatibility_flags = [ "nodejs_compat" ]
 
 [observability.logs]
-enabled = true
+enabled = false
