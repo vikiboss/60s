@@ -10,6 +10,27 @@ import { openApiConfig } from './openapi.ts'
 import { requestId } from './middlewares/request-id.ts'
 import { timing } from './middlewares/timing.ts'
 import { sixtySecondsRouter } from './routes/60s.ts'
+import { calendarRouter } from './routes/calendar.ts'
+import { colorRouter } from './routes/color.ts'
+import { doubanRouter } from './routes/douban.ts'
+import { epicRouter } from './routes/epic.ts'
+import { fanyiRouter } from './routes/fanyi.ts'
+import { financeRouter } from './routes/finance.ts'
+import { funRouter } from './routes/fun.ts'
+import { healthRouter } from './routes/health.ts'
+import { historyRouter } from './routes/history.ts'
+import { hotRouter } from './routes/hot.ts'
+import { maoyanRouter } from './routes/maoyan.ts'
+import { musicRouter } from './routes/music.ts'
+import { newsRouter } from './routes/news.ts'
+import { ogRouter } from './routes/og.ts'
+import { olympicsRouter } from './routes/olympics.ts'
+import { passwordRouter } from './routes/password.ts'
+import { qqRouter } from './routes/qq.ts'
+import { referenceRouter } from './routes/reference.ts'
+import { toolsRouter } from './routes/tools.ts'
+import { weatherRouter } from './routes/weather.ts'
+import { whoisRouter } from './routes/whois.ts'
 
 export { handleV3Error } from './error.ts'
 
@@ -44,6 +65,27 @@ export function createV3App() {
   )
 
   app.route('/', sixtySecondsRouter)
+  app.route('/', newsRouter)
+  app.route('/', hotRouter)
+  app.route('/', funRouter)
+  app.route('/', epicRouter)
+  app.route('/', historyRouter)
+  app.route('/', financeRouter)
+  app.route('/', doubanRouter)
+  app.route('/', olympicsRouter)
+  app.route('/', toolsRouter)
+  app.route('/', referenceRouter)
+  app.route('/', musicRouter)
+  app.route('/', maoyanRouter)
+  app.route('/', weatherRouter)
+  app.route('/', calendarRouter)
+  app.route('/', ogRouter)
+  app.route('/', whoisRouter)
+  app.route('/', fanyiRouter)
+  app.route('/', healthRouter)
+  app.route('/', passwordRouter)
+  app.route('/', colorRouter)
+  app.route('/', qqRouter)
 
   app.doc('/openapi.json', openApiConfig)
 

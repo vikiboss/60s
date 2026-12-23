@@ -9,8 +9,8 @@ export function getRequestId(c: Context<V3Env>): string {
 
 export function responseMeta(c: Context<V3Env>) {
   return {
-    requestId: getRequestId(c),
-    timestamp: dayjs().tz(TZ_SHANGHAI).format(),
+    id: getRequestId(c),
+    ts: dayjs().tz(TZ_SHANGHAI).unix(),
   }
 }
 
