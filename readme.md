@@ -112,7 +112,7 @@ npm install && node --experimental-strip-types node.ts
 方式二，命令行操作，clone 本仓库然后执行：
 
 ```bash
-npm install && npx wrangler publish
+pnpm install && pnpm exec cf deploy
 ```
 
 ---

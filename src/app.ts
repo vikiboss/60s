@@ -1,21 +1,21 @@
-import { Application } from '@oak/oak/application'
+import { Hono } from 'hono'
 
-import { appRouter, rootRouter } from './router.ts'
+import { buildApiInfo } from './api-info.ts'
+import { createV2App } from './v2/app.ts'
+import { createV3App, handleV3Error } from './v3/app.ts'
 
-import { cors } from './middlewares/cors.ts'
-import { notFound } from './middlewares/not-found.ts'
-import { favicon } from './middlewares/favicon.ts'
-import { debug } from './middlewares/debug.ts'
-import { blacklist } from './middlewares/blacklist.ts'
-import { encoding } from './middlewares/encoding.ts'
-import { handleGlobalError } from './middlewares/handle-global-error.ts'
+export function createApp() {
+  const app = new Hono({ strict: false })
+  app.get('/', (c) => c.json(buildApiInfo()))
+  app.get('/health', (c) => c.text('ok'))
 
-export const app = new Application()
+  app.route('/v3', createV3App())
+  app.route('/v2', createV2App())
 
-app.use(handleGlobalError())
-app.use(blacklist(), debug(), cors(), favicon(), encoding())
+  app.onError(handleV3Error())
+  app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: '接口不存在' } }, 404))
 
-app.use(rootRouter.routes(), rootRouter.allowedMethods())
-app.use(appRouter.routes(), appRouter.allowedMethods())
+  return app
+}
 
-app.use(notFound())
+export const app = createApp()

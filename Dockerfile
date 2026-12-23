@@ -1,49 +1,43 @@
-# 使用更小的基础镜像和多阶段构建来减少最终镜像的大小
-FROM node:lts-alpine AS builder
+# syntax=docker/dockerfile:1
 
-# 设置工作目录，避免之后的 RUN 命令中需要不断地 mkdir 和 cd
+FROM node:26-alpine AS deps
+
 WORKDIR /app
 
-# 设置 node 环境变量为生产环境，不会安装 devDependencies
-ENV NODE_ENV=production
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
-# 复制项目依赖文件，这里优化了复制步骤，可以利用 Docker 缓存
-# 注意：锁定文件必须存在，否则 --frozen-lockfile 会直接失败
-COPY package.json pnpm-lock.yaml ./
-
-# Node.js 25+ 不再内置 corepack，这里直接安装 pnpm 并锁定版本
 RUN PNPM_VERSION=$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]") \
-    && echo "Installing pnpm@${PNPM_VERSION}" \
-    && npm install -g "pnpm@${PNPM_VERSION}" \
-    && pnpm install --prod --frozen-lockfile
+    && npm install -g --no-audit --no-fund "pnpm@${PNPM_VERSION}"
 
-# 复制项目代码到工作目录
-COPY . .
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm config set store-dir /pnpm/store \
+    && pnpm install --prod --frozen-lockfile --ignore-scripts \
+    && find node_modules -type f \( -name '*.map' -o -name '*.md' -o -name '*.markdown' -o -name '*.ts' -o -name '*.mts' -o -name '*.cts' \) -delete \
+    && find node_modules -type d \( -name 'test' -o -name 'tests' -o -name '__tests__' -o -name 'coverage' -o -name 'docs' \) -prune -exec rm -rf {} +
 
-# 运行阶段
-FROM node:lts-alpine AS runner
+FROM node:26-alpine AS runner
 
-# 维护信息
-LABEL maintainer="Viki <hi@viki.moe> (https://github.com/vikiboss)"
-LABEL description="⏰ 60s API，每天 60 秒读懂世界｜一系列 高质量、开源、可靠 的开放 API 集合"
-
-# 设置工作目录
 WORKDIR /app
 
-# 设置 node 环境变量为生产环境，更高效地运行应用，设置时区为上海
 ENV NODE_ENV=production TZ=Asia/Shanghai
 
-# 创建一个运行用户，避免以 root 用户运行
-RUN addgroup -S nodejs && adduser -S nodejs -G nodejs
+LABEL org.opencontainers.image.title="60s API" \
+      org.opencontainers.image.description="⏰ 60s API，每天 60 秒读懂世界｜一系列 高质量、开源、可靠 的开放 API 集合" \
+      org.opencontainers.image.authors="Viki <hi@viki.moe> (https://github.com/vikiboss)" \
+      org.opencontainers.image.source="https://github.com/vikiboss/60s" \
+      org.opencontainers.image.licenses="MIT"
 
-# 从构建阶段复制整个 app 目录，并交给非 root 用户，避免权限问题
-COPY --from=builder --chown=nodejs:nodejs /app .
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
-# 切换到非 root 用户
-USER nodejs
+COPY --link --from=deps /app/node_modules ./node_modules
+COPY --link package.json node.ts license ./
+COPY --link src ./src
 
-# 指定暴露端口
+USER node
+
 EXPOSE 4399
 
-# 运行应用
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 4399) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
 CMD ["node", "node.ts"]

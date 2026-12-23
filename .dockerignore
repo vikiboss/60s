@@ -1,1 +1,15 @@
+.git
+.github
+.vscode
 node_modules
+.cloudflare
+.wrangler
+drafts
+images
+test
+scripts
+readme.md
+AGENTS.md
+.env*
+*.log
+.DS_Store

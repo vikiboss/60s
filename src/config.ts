@@ -4,6 +4,7 @@ export const config = {
   group: '595941841',
   author: 'Viki <hi@viki.moe>',
   github: 'https://github.com/vikiboss/60s',
+  docs: 'https://docs.60s-api.viki.moe',
   debug: !!process.env.DEBUG,
   overseas_first: !!process.env.OVERSEAS_FIRST,
   encodingParamName: process.env.ENCODING_PARAM_NAME || 'encoding',

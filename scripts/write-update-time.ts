@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import pkg from '../package.json' with { type: 'json' }
-import { Common } from '../src/common.ts'
+import { Common } from '../src/v2/common.ts'
 
 pkg.updateTime = Common.localeTime()
 
