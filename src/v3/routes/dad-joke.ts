@@ -12,6 +12,7 @@ const IndexQuerySchema = z.object({
 const route = createRoute({
   method: 'get',
   path: '/dad-joke',
+  tags: ['趣味内容'],
   summary: '冷笑话',
   request: { query: IndexQuerySchema },
   responses: {

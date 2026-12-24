@@ -9,6 +9,7 @@ import { getITNews, ITNewsItemSchema } from '../services/it-news.ts'
 const route = createRoute({
   method: 'get',
   path: '/it-news',
+  tags: ['新闻资讯'],
   summary: 'IT 资讯',
   description: '获取 IT 之家最新资讯。',
   request: {

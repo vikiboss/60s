@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchJson, fetchText } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 export const BingDailySchema = z.object({
   title: z.string(),
@@ -52,7 +52,7 @@ async function fetchBingDaily() {
       cover: url ? getBingImageUrl(url, '1920x1080') : '',
       cover4k: url ? getBingImageUrl(url, 'UHD') : '',
       copyright: String(image.copyright ?? ''),
-      updated: now.format(),
+      updated: now.format(DATETIME_FORMAT),
       updatedAt: now.valueOf(),
     }
   }
@@ -68,7 +68,7 @@ async function fetchBingDaily() {
     cover: wallpaper ? getBingImageUrl(wallpaper, '1920x1080') : '',
     cover4k: wallpaper ? getBingImageUrl(wallpaper, 'UHD') : '',
     copyright: String(content.Copyright ?? ''),
-    updated: now.format(),
+    updated: now.format(DATETIME_FORMAT),
     updatedAt: now.valueOf(),
   }
 }

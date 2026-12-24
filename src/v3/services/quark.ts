@@ -3,7 +3,7 @@ import { z } from '@hono/zod-openapi'
 import { withCache } from '../lib/cache.ts'
 import { fetchJson } from '../lib/fetch.ts'
 import { HOT_CACHE_TTL } from '../lib/hot.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 export const QuarkItemSchema = z.object({
   id: z.string(),
@@ -72,7 +72,7 @@ async function fetchQuark() {
     likeCount: Number(article.article_like_cnt ?? 0) || 0,
     shareCount: Number(article.share_cnt ?? 0) || 0,
     commentCount: Number(article.cmt_cnt ?? 0) || 0,
-    published: article.publish_time ? dayjs(article.publish_time).tz(TZ_SHANGHAI).format() : '',
+    published: article.publish_time ? dayjs(article.publish_time).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
     publishedAt: Number(article.publish_time ?? 0) || 0,
     url: `https://123.quark.cn/detail?item_id=${article.id}`,
   }))

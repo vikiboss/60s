@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi'
 
 import { withCache } from '../lib/cache.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 import {
   fetchAirQuality,
   fetchWeatherData,
@@ -134,7 +134,7 @@ async function fetchRealtime(location: string, city: string, province: string) {
           city: String(alarm.city ?? ''),
           county: String(alarm.county ?? ''),
           description: String(alarm.detail ?? ''),
-          updated: dayjs(alarm.update_time).tz(TZ_SHANGHAI).format(),
+          updated: dayjs(alarm.update_time).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
           updatedAt: dayjs(alarm.update_time).valueOf(),
         }))
       : [],

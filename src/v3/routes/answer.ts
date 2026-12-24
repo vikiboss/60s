@@ -8,6 +8,7 @@ import { AnswerSchema, getAnswer } from '../services/answer.ts'
 const route = createRoute({
   method: 'get',
   path: '/answer',
+  tags: ['趣味内容'],
   summary: '答案之书',
   request: {
     query: z.object({

@@ -9,6 +9,7 @@ import { ForecastSchema, getWeatherForecast } from '../services/weather-forecast
 const route = createRoute({
   method: 'get',
   path: '/weather-forecast',
+  tags: ['生活服务'],
   summary: '天气预报',
   description: '获取指定城市的逐小时与逐日天气预报。',
   request: {

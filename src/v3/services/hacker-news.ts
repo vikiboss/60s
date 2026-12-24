@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchJson } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const CACHE_TTL = 10 * 60 * 1000
 export const HACKER_LABELS = { top: '热门文章', new: '最新文章', best: '最佳文章' } as const
@@ -39,7 +39,7 @@ async function fetchHackerNews(type: HackerNewsType, limit: number) {
         score: story.score ?? 0,
         author: story.by ?? '',
         commentCount: story.descendants ?? 0,
-        created: createdAt ? dayjs(createdAt).tz(TZ_SHANGHAI).format() : '',
+        created: createdAt ? dayjs(createdAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
         createdAt,
       }
     })

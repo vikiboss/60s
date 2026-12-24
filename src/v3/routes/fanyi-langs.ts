@@ -8,6 +8,7 @@ import { getFanyiLangs, LangSchema } from '../services/fanyi-langs.ts'
 const route = createRoute({
   method: 'get',
   path: '/fanyi-langs',
+  tags: ['实用工具'],
   summary: '翻译支持语言列表',
   description: '获取翻译服务支持的语言列表。',
   responses: {

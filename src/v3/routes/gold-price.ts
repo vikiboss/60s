@@ -9,6 +9,7 @@ import { getGoldPrice, GoldPriceSchema } from '../services/gold-price.ts'
 const route = createRoute({
   method: 'get',
   path: '/gold-price',
+  tags: ['生活服务'],
   summary: '今日金价',
   description: '获取贵金属实时行情、各大金店金价、银行金条金价及黄金回收价格。',
   request: { query: CacheQuerySchema },

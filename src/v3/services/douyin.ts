@@ -3,7 +3,7 @@ import { z } from '@hono/zod-openapi'
 import { withCache } from '../lib/cache.ts'
 import { fetchJson } from '../lib/fetch.ts'
 import { formatTimestamp, HOT_CACHE_TTL } from '../lib/hot.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 export const DouyinItemSchema = z.object({
   rank: z.number().int(),
@@ -22,7 +22,9 @@ async function fetchDouyin() {
   const data = body?.data ?? {}
   const list: any[] = data.word_list ?? []
   const active =
-    data.active_time && dayjs(data.active_time).isValid() ? dayjs(data.active_time).tz(TZ_SHANGHAI).format() : ''
+    data.active_time && dayjs(data.active_time).isValid()
+      ? dayjs(data.active_time).tz(TZ_SHANGHAI).format(DATETIME_FORMAT)
+      : ''
   const activeAt = active ? dayjs(active).valueOf() : 0
 
   return list.map((item, index) => {

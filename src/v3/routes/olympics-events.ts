@@ -8,6 +8,7 @@ import { getOlympicEvents, OlympicEventSchema } from '../services/olympics-event
 const route = createRoute({
   method: 'get',
   path: '/olympics-events',
+  tags: ['生活服务'],
   summary: '奥运会赛事列表',
   description: '获取历届夏季和冬季奥运会赛事列表。',
   responses: {

@@ -8,6 +8,7 @@ import { getOgInfo, OgSchema } from '../services/og.ts'
 const route = createRoute({
   method: 'get',
   path: '/og',
+  tags: ['实用工具'],
   summary: 'Open Graph 信息解析',
   description: '解析目标网页的标题、描述和预览图。',
   request: {

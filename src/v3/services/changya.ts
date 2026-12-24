@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi'
 import { HTTPException } from 'hono/http-exception'
 
 import { fetchText } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 export const ChangyaSchema = z.object({
   user: z.object({
@@ -59,7 +59,7 @@ export async function getChangya() {
   const item = pieces[Math.floor(Math.random() * pieces.length)]
   const audioUrl = item.originAudioUrl || item.audioUrl || item.recordUrl || ''
   const publishedAt = item.publishTime ? dayjs(item.publishTime).valueOf() || 0 : 0
-  const published = publishedAt ? dayjs(publishedAt).tz(TZ_SHANGHAI).format() : ''
+  const published = publishedAt ? dayjs(publishedAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : ''
 
   return {
     user: {

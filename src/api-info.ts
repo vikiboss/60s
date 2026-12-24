@@ -35,6 +35,7 @@ export function buildApiInfo() {
       skill: config.skill,
       openapiDocs: '/v3/docs',
       openapiJson: '/v3/openapi.json',
+      rss: '/v3/60s/rss',
     },
     updated: {
       text: pkg.updateTime,
@@ -76,6 +77,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
     skill: 'AI Skill',
     openapiDocs: '调试面板',
     openapiJson: 'OpenAPI',
+    rss: '每日 60s RSS',
   }
   const entrypoints = Object.entries(info.entrypoints)
     .map(([key, path]) => `<li><a href="${escapeHtml(path)}">${escapeHtml(entrypointLabels[key] ?? key)}</a></li>`)
@@ -190,8 +192,8 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       <h2>社区</h2>
       <ul class="link-list">
         <li><a href="${escapeHtml(info.links.github)}">GitHub</a></li>
+        <li><a href="${escapeHtml(info.links.github)}/issues">反馈问题</a></li>
         <li><a href="${escapeHtml(info.links.groupLink)}">加入群聊</a></li>
-        <li><a href="${escapeHtml(info.rss.url)}" type="${escapeHtml(info.rss.type)}">订阅 RSS</a></li>
       </ul>
     </main>
   </body>

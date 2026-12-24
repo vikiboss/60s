@@ -12,6 +12,7 @@ import { BingDailySchema, getBingDaily } from '../services/bing-daily.ts'
 const route = createRoute({
   method: 'get',
   path: '/bing-daily',
+  tags: ['生活服务'],
   summary: '必应每日壁纸',
   description: '获取必应每日壁纸图片及说明。支持通过 format=image 或 format=image-4k 获取默认分辨率或 4K 图片。',
   request: { query: CacheQuerySchema },

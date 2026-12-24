@@ -15,6 +15,7 @@ const SixtySecondsQuerySchema = z.object({
 const route = createRoute({
   method: 'get',
   path: '/60s',
+  tags: ['新闻资讯'],
   summary: '每天 60 秒读懂世界',
   description: '获取每日 60s 新闻简报。通过 Accept 请求头或 format 参数选择 JSON、纯文本、Markdown 或 PNG 图片。',
   request: {

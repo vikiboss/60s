@@ -8,6 +8,7 @@ import { FabingSchema, getFabing } from '../services/fabing.ts'
 const route = createRoute({
   method: 'get',
   path: '/fabing',
+  tags: ['趣味内容'],
   summary: '发病文学',
   description: '随机或按索引获取发病文学。',
   request: {

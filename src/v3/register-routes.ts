@@ -36,7 +36,6 @@ import { registerOlympicsMedalsRoute } from './routes/olympics-medals.ts'
 import { registerQqProfileRoute } from './routes/qq-profile.ts'
 import { registerQrcodeRoute } from './routes/qrcode.ts'
 import { registerQuarkRoute } from './routes/quark.ts'
-import { registerRednoteRoute } from './routes/rednote.ts'
 import { registerTiebaRoute } from './routes/tieba.ts'
 import { registerTodayInHistoryRoute } from './routes/today-in-history.ts'
 import { registerToutiaoRoute } from './routes/toutiao.ts'
@@ -88,7 +87,6 @@ const routeRegistrars = [
   registerQqProfileRoute,
   registerQrcodeRoute,
   registerQuarkRoute,
-  registerRednoteRoute,
   registerTiebaRoute,
   registerTodayInHistoryRoute,
   registerToutiaoRoute,

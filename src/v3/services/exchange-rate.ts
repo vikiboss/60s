@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchJson } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const CACHE_TTL = 60 * 60 * 1000
 
@@ -33,9 +33,9 @@ async function fetchExchangeRate(currency: string) {
 
   return {
     base: response.base_code ?? currency,
-    updated: updatedAt ? dayjs(updatedAt).tz(TZ_SHANGHAI).format() : '',
+    updated: updatedAt ? dayjs(updatedAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
     updatedAt,
-    nextUpdated: nextUpdatedAt ? dayjs(nextUpdatedAt).tz(TZ_SHANGHAI).format() : '',
+    nextUpdated: nextUpdatedAt ? dayjs(nextUpdatedAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
     nextUpdatedAt,
     rates: Object.entries(response.rates as Record<string, number>)
       .map(([code, rate]) => ({ currency: code, rate }))

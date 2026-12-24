@@ -8,6 +8,7 @@ import { getLyric, LyricSchema } from '../services/lyric.ts'
 const route = createRoute({
   method: 'get',
   path: '/lyric',
+  tags: ['实用工具'],
   summary: '歌词搜索',
   description: '按歌曲名或关键词搜索 QQ 音乐歌词。',
   request: {

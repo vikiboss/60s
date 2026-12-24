@@ -8,6 +8,7 @@ import { getWhois, WhoisSchema } from '../services/whois.ts'
 const route = createRoute({
   method: 'get',
   path: '/whois',
+  tags: ['实用工具'],
   summary: 'WHOIS 查询',
   description: '查询域名 WHOIS / RDAP 注册信息。',
   request: {

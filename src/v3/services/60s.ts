@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception'
 import { SolarDay } from 'tyme4ts'
 
 import { USER_AGENT } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 import { MetaSchema } from '../schemas/common.ts'
 
 const WEEK_DAYS = ['日', '一', '二', '三', '四', '五', '六'] as const
@@ -28,11 +28,11 @@ export const DailyNewsSchema = z
     url: z.string().openapi({ description: '原文链接' }),
     dayOfWeek: z.string().openapi({ description: '星期' }),
     lunarDate: z.string().openapi({ description: '农历日期' }),
-    created: z.string().openapi({ description: '创建时间（ISO 8601）' }),
+    created: z.string().openapi({ description: '创建时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
     createdAt: z.number().int().openapi({ description: '创建时间戳（毫秒）' }),
-    updated: z.string().openapi({ description: '更新时间（ISO 8601）' }),
+    updated: z.string().openapi({ description: '更新时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
     updatedAt: z.number().int().openapi({ description: '更新时间戳（毫秒）' }),
-    apiUpdated: z.string().openapi({ description: '接口更新时间（ISO 8601）' }),
+    apiUpdated: z.string().openapi({ description: '接口更新时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
     apiUpdatedAt: z.number().int().openapi({ description: '接口更新时间戳（毫秒）' }),
   })
   .openapi('SixtySeconds')
@@ -111,11 +111,11 @@ function normalizeNews(raw: RawDailyNews): DailyNews {
     url: raw.link,
     dayOfWeek: getDayOfWeek(raw.date),
     lunarDate: getLunarDate(raw.date),
-    created: dayjs(raw.created_at).tz(TZ_SHANGHAI).format(),
+    created: dayjs(raw.created_at).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
     createdAt: raw.created_at,
-    updated: dayjs(raw.updated_at).tz(TZ_SHANGHAI).format(),
+    updated: dayjs(raw.updated_at).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
     updatedAt: raw.updated_at,
-    apiUpdated: now.format(),
+    apiUpdated: now.format(DATETIME_FORMAT),
     apiUpdatedAt: now.valueOf(),
   }
 }

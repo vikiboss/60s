@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchJson } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const CACHE_TTL = 30 * 60 * 1000
 
@@ -16,9 +16,9 @@ export const GameSchema = z
     description: z.string(),
     seller: z.string(),
     isFreeNow: z.boolean(),
-    freeStart: z.string().describe('免费开始时间（ISO 8601）'),
+    freeStart: z.string().describe('免费开始时间（YYYY-MM-DD HH:mm:ss，上海时间）'),
     freeStartAt: z.number().int().describe('免费开始时间戳（毫秒）'),
-    freeEnd: z.string().describe('免费结束时间（ISO 8601）'),
+    freeEnd: z.string().describe('免费结束时间（YYYY-MM-DD HH:mm:ss，上海时间）'),
     freeEndAt: z.number().int().describe('免费结束时间戳（毫秒）'),
     url: z.string(),
   })
@@ -36,7 +36,7 @@ function getFreeOffer(game: any) {
 }
 
 function formatTimestamp(ts: number): string {
-  return ts ? dayjs(ts).tz(TZ_SHANGHAI).format() : ''
+  return ts ? dayjs(ts).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : ''
 }
 
 async function fetchEpicFreeGames() {

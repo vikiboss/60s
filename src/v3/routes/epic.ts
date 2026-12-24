@@ -2,7 +2,7 @@ import { createRoute, type OpenAPIHono } from '@hono/zod-openapi'
 
 import type { V3Env } from '../env.ts'
 import { respondJson } from '../lib/respond.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 import { errorResponse, successResponse } from '../lib/openapi.ts'
 import { CacheQuerySchema } from '../schemas/common.ts'
 import { GameSchema, getEpicFreeGames } from '../services/epic.ts'
@@ -10,6 +10,7 @@ import { GameSchema, getEpicFreeGames } from '../services/epic.ts'
 const route = createRoute({
   method: 'get',
   path: '/epic',
+  tags: ['实用工具'],
   summary: 'Epic Games 免费游戏',
   description: '获取 Epic Games 商店当前和即将免费的游戏列表。',
   request: { query: CacheQuerySchema },
@@ -19,7 +20,7 @@ const route = createRoute({
   },
 })
 
-const formatTimestamp = (ts: number) => (ts ? dayjs(ts).tz(TZ_SHANGHAI).format() : '')
+const formatTimestamp = (ts: number) => (ts ? dayjs(ts).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '')
 
 export function registerEpicRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {

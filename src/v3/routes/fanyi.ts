@@ -8,6 +8,7 @@ import { getTranslate, TranslateSchema } from '../services/fanyi.ts'
 const route = createRoute({
   method: 'get',
   path: '/fanyi',
+  tags: ['实用工具'],
   summary: '文本翻译',
   description: '使用有道翻译接口翻译文本。',
   request: {

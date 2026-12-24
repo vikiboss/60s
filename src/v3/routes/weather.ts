@@ -9,6 +9,7 @@ import { getRealtimeWeather, RealtimeSchema } from '../services/weather.ts'
 const route = createRoute({
   method: 'get',
   path: '/weather',
+  tags: ['生活服务'],
   summary: '实时天气',
   description: '获取指定城市的实时天气、空气质量、日出日落、生活指数与预警信息。',
   request: {

@@ -9,6 +9,7 @@ import { ExchangeRateSchema, getExchangeRate } from '../services/exchange-rate.t
 const route = createRoute({
   method: 'get',
   path: '/exchange-rate',
+  tags: ['生活服务'],
   summary: '汇率查询',
   description: '获取以指定货币为基准的实时汇率列表。',
   request: {

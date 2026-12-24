@@ -7,6 +7,7 @@ import { getSixtySecondsRss } from '../services/60s-rss.ts'
 const route = createRoute({
   method: 'get',
   path: '/60s/rss',
+  tags: ['新闻资讯'],
   summary: '每天 60s 读懂世界 RSS',
   description: '获取最近 7 天的 60s 每日简报 RSS 订阅源。',
   request: { query: CacheQuerySchema },

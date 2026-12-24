@@ -9,6 +9,7 @@ import { getKuanHot, KuanSchema } from '../services/kuan.ts'
 const route = createRoute({
   method: 'get',
   path: '/kuan',
+  tags: ['热搜榜单'],
   summary: '酷安热门话题',
   description: '获取酷安热门话题列表。',
   request: { query: CacheQuerySchema },

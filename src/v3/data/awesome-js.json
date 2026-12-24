@@ -297,6 +297,7 @@
   {
     "id": 31,
     "question": "当点击按钮时，event.target 是什么？",
+    "code": "<div onclick=\"console.log('first div')\">\n  <div onclick=\"console.log('second div')\">\n    <button onclick=\"console.log('button')\">\n      Click!\n    </button>\n  </div>\n</div>",
     "options": ["A: Outer `div`", "B: Inner `div`", "C: `button`", "D: 一个包含所有嵌套元素的数组。"],
     "answer": "C",
     "explanation": "导致事件的最深嵌套的元素是事件的 target。你可以通过 `event.stopPropagation` 来停止冒泡。"
@@ -304,6 +305,7 @@
   {
     "id": 32,
     "question": "当您单击该段落时，日志输出是什么？",
+    "code": "<div onclick=\"console.log('div')\">\n  <p onclick=\"console.log('p')\">\n    Click here!\n  </p>\n</div>",
     "options": ["A: `p` `div`", "B: `div` `p`", "C: `p`", "D: `div`"],
     "answer": "A",
     "explanation": "如果我们点击 `p`，我们会看到两个日志：`p` 和 `div`。在事件传播期间，有三个阶段：捕获、目标和冒泡。默认情况下，事件处理程序在冒泡阶段执行（除非将 `useCapture` 设置为 `true`）。它从嵌套最深的元素向外传播。"
@@ -528,14 +530,23 @@
       "A: `\"undefined\", \"number\"`",
       "B: `\"number\", \"number\"`",
       "C: `\"object\", \"number\"`",
-      "D: `\"number\", \"undefined\"`",
+      "D: `\"number\", \"undefined\"`"
+    ],
+    "answer": "A",
+    "explanation": "`let x = y = 10;` 是下面这个表达式的缩写：\n\n```javascript\ny = 10;\nlet x = y;\n```\n\n我们设定`y`等于`10`时，我们实际上增加了一个属性`y`给全局对象 (浏览器里的`window`, Nodejs 里的`global`)。在浏览器中，`window.y`等于`10`.\n\n然后我们声明了变量`x`等于`y`，也是`10`.但变量是使用 `let`声明的，它只作用于 _块级作用域_，仅在声明它的块中有效；就是案例中的立即调用表达式 (IIFE)。使用`typeof`操作符时，操作值 `x`没有被定义：因为我们在`x`声明块的外部，无法调用它。这就意味着`x`未定义。未分配或是未声明的变量类型为`\"undefined\"`. `console.log(typeof x)`返回`\"undefined\"`.\n\n而我们创建了全局变量`y`，并且设定`y`等于`10`.这个值在我们的代码各处都访问的到。`y`已经被定义了，而且有一个`\"number\"`类型的值。`console.log(typeof y)`返回`\"number\"`."
+  },
+  {
+    "id": 55,
+    "question": "输出是什么？",
+    "code": "class Dog {\n  constructor(name) {\n    this.name = name;\n  }\n}\n\nDog.prototype.bark = function() {\n  console.log(`Woof I am ${this.name}`);\n};\n\nconst pet = new Dog(\"Mara\");\n\npet.bark();\n\ndelete Dog.prototype.bark;\n\npet.bark();",
+    "options": [
       "A: `\"Woof I am Mara\"`, `TypeError`",
       "B: `\"Woof I am Mara\"`,`\"Woof I am Mara\"`",
       "C: `\"Woof I am Mara\"`, `undefined`",
       "D: `TypeError`, `TypeError`"
     ],
     "answer": "A",
-    "explanation": "`let x = y = 10;` 是下面这个表达式的缩写：\n\n```javascript\ny = 10;\nlet x = y;\n```\n\n我们设定`y`等于`10`时，我们实际上增加了一个属性`y`给全局对象 (浏览器里的`window`, Nodejs 里的`global`)。在浏览器中，`window.y`等于`10`.\n\n然后我们声明了变量`x`等于`y`，也是`10`.但变量是使用 `let`声明的，它只作用于 _块级作用域_，仅在声明它的块中有效；就是案例中的立即调用表达式 (IIFE)。使用`typeof`操作符时，操作值 `x`没有被定义：因为我们在`x`声明块的外部，无法调用它。这就意味着`x`未定义。未分配或是未声明的变量类型为`\"undefined\"`. `console.log(typeof x)`返回`\"undefined\"`.\n\n而我们创建了全局变量`y`，并且设定`y`等于`10`.这个值在我们的代码各处都访问的到。`y`已经被定义了，而且有一个`\"number\"`类型的值。`console.log(typeof y)`返回`\"number\"`."
+    "explanation": "我们可以用`delete`关键字删除对象的属性，对原型也是适用的。删除了原型的属性后，该属性在原型链上就不可用了。在本例中，函数`bark`在执行了`delete Dog.prototype.bark`后不可用，然而后面的代码还在调用它。\n\n当我们尝试调用一个不存在的函数时`TypeError`异常会被抛出。在本例中就是 `TypeError: pet.bark is not a function`，因为`pet.bark`是`undefined`."
   },
   {
     "id": 56,
@@ -639,16 +650,16 @@
       "C: `1` `undefined` and `2` `undefined` and `3` `undefined` and `4` `undefined`",
       "D: `1` `2` and `undefined` `3` and `undefined` `4`"
     ],
-    "answer": "",
-    "explanation": ""
+    "answer": "D",
+    "explanation": "`reducer` 函数接收 4 个参数：\n\n1. Accumulator (acc) (累计器)\n2. Current Value (cur) (当前值)\n3. Current Index (idx) (当前索引)\n4. Source Array (src) (源数组)\n\n`reducer` 函数的返回值将会分配给累计器，该返回值在数组的每个迭代中被记住，并最后成为最终的单个结果值。\n\n`reducer` 函数还有一个可选参数`initialValue`，该参数将作为第一次调用回调函数时的第一个参数的值。如果没有提供`initialValue`，则将使用数组中的第一个元素。\n\n在上述例子，`reduce`方法接收的第一个参数 (Accumulator) 是`x`，第二个参数 (Current Value) 是`y`。\n\n在第一次调用时，累加器`x`为`1`，当前值`“y”`为`2`，打印出累加器和当前值：`1`和`2`。\n\n例子中我们的回调函数没有返回任何值，只是打印累加器的值和当前值。如果函数没有返回值，则默认返回`undefined`。在下一次调用时，累加器为`undefined`，当前值为“3”，因此`undefined`和`3`被打印出。\n\n在第四次调用时，回调函数依然没有返回值。累加器再次为 `undefined`，当前值为“4”。`undefined`和`4`被打印出。"
   },
   {
     "id": 66,
     "question": "使用哪个构造函数可以成功继承`Dog`类？",
     "code": "class Dog {\n  constructor(name) {\n    this.name = name;\n  }\n};\n\nclass Labrador extends Dog {\n  // 1 \n  constructor(name, size) {\n    this.size = size;\n  }\n  // 2\n  constructor(name, size) {\n    super(name);\n    this.size = size;\n  }\n  // 3\n  constructor(size) {\n    super(name);\n    this.size = size;\n  }\n  // 4 \n  constructor(name, size) {\n    this.name = name;\n    this.size = size;\n  }\n\n};",
     "options": ["A: 1", "B: 2", "C: 3", "D: 4"],
-    "answer": "",
-    "explanation": ""
+    "answer": "B",
+    "explanation": "在子类中，在调用`super`之前不能访问到`this`关键字。如果这样做，它将抛出一个`ReferenceError`：1 和 4 将引发一个引用错误。\n\n使用`super`关键字，需要用给定的参数来调用父类的构造函数。父类的构造函数接收`name`参数，因此我们需要将`name`传递给`super`。\n\n`Labrador`类接收两个参数，`name`参数是由于它继承了`Dog`，`size`作为`Labrador`类的额外属性，它们都需要传递给`Labrador`的构造函数，因此使用构造函数 2 正确完成。"
   },
   {
     "id": 67,
@@ -776,14 +787,23 @@
       "A: `Calculated! 20` `Calculated! 20` `Calculated! 20`",
       "B: `Calculated! 20` `From cache! 20` `Calculated! 20`",
       "C: `Calculated! 20` `From cache! 20` `From cache! 20`",
-      "D: `Calculated! 20` `From cache! 20` `Error`",
+      "D: `Calculated! 20` `From cache! 20` `Error`"
+    ],
+    "answer": "C",
+    "explanation": "`add`函数是一个记忆函数。通过记忆化，我们可以缓存函数的结果，以加快其执行速度。上述情况，我们创建一个`cache`对象，用于存储先前返回过的值。\n\n如果我们使用相同的参数多次调用`addFunction`函数，它首先检查缓存中是否已有该值，如果有，则返回缓存值，这将节省执行时间。如果没有，那么它将计算该值，并存储在缓存中。\n\n我们用相同的值三次调用了`addFunction`函数：\n\n在第一次调用，`num`等于`10`时函数的值尚未缓存，if 语句`num in cache`返回`false`，else 块的代码被执行：`Calculated! 20`，并且其结果被添加到缓存对象，`cache`现在看起来像`{10:20}`。\n\n第二次，`cache`对象包含`10`的返回值。if 语句 `num in cache` 返回`true`，`From cache! 20`被打印。\n\n第三次，我们将`5 * 2`(值为 10) 传递给函数。`cache`对象包含`10`的返回值。if 语句 `num in cache` 返回`true`，`From cache! 20`被打印。"
+  },
+  {
+    "id": 79,
+    "question": "输出什么？",
+    "code": "const myLifeSummedUp = [\"☕\", \"💻\", \"🍷\", \"🍫\"]\n\nfor (let item in myLifeSummedUp) {\n  console.log(item)\n}\n\nfor (let item of myLifeSummedUp) {\n  console.log(item)\n}",
+    "options": [
       "A: `0` `1` `2` `3` and `\"☕\"` ` \"💻\"` `\"🍷\"` `\"🍫\"`",
       "B: `\"☕\"` ` \"💻\"` `\"🍷\"` `\"🍫\"` and `\"☕\"` ` \"💻\"` `\"🍷\"` `\"🍫\"`",
       "C: `\"☕\"` ` \"💻\"` `\"🍷\"` `\"🍫\"` and `0` `1` `2` `3`",
       "D: `0` `1` `2` `3` and `{0: \"☕\", 1: \"💻\", 2: \"🍷\", 3: \"🍫\"}`"
     ],
-    "answer": "C",
-    "explanation": "`add`函数是一个记忆函数。通过记忆化，我们可以缓存函数的结果，以加快其执行速度。上述情况，我们创建一个`cache`对象，用于存储先前返回过的值。\n\n如果我们使用相同的参数多次调用`addFunction`函数，它首先检查缓存中是否已有该值，如果有，则返回缓存值，这将节省执行时间。如果没有，那么它将计算该值，并存储在缓存中。\n\n我们用相同的值三次调用了`addFunction`函数：\n\n在第一次调用，`num`等于`10`时函数的值尚未缓存，if 语句`num in cache`返回`false`，else 块的代码被执行：`Calculated! 20`，并且其结果被添加到缓存对象，`cache`现在看起来像`{10:20}`。\n\n第二次，`cache`对象包含`10`的返回值。if 语句 `num in cache` 返回`true`，`From cache! 20`被打印。\n\n第三次，我们将`5 * 2`(值为 10) 传递给函数。`cache`对象包含`10`的返回值。if 语句 `num in cache` 返回`true`，`From cache! 20`被打印。"
+    "answer": "A",
+    "explanation": "通过`for-in`循环，我们可以遍历一个对象**自有的**、**继承的**、**可枚举的**、**非 Symbol 的**属性。在数组中，可枚举属性是数组元素的“键”，即它们的索引。类似于下面这个对象：\n\n`{0: \"☕\", 1: \"💻\", 2: \"🍷\", 3: \"🍫\"}`\n\n其中键则是可枚举属性，因此 `0`，`1`，`2`，`3`被记录。\n\n通过`for-of`循环，我们可以迭代**可迭代对象**（包括 `Array`，`Map`，`Set`，`String`，`arguments`等）。当我们迭代数组时，在每次迭代中，不同属性的值将被分配给变量`item`，因此`“☕”`，`“💻”`，`“🍷”`，`“🍫”`被打印。"
   },
   {
     "id": 80,
@@ -816,8 +836,8 @@
       "C: `\"😍\"` and `\"😎\"`",
       "D: `\"😎\"` and `\"😎\"`"
     ],
-    "answer": "",
-    "explanation": ""
+    "answer": "B",
+    "explanation": "`this`关键字的指向取决于使用它的位置。在**函数**中，比如`getStatus`，`this`指向的是调用它的对象，上述例子中`data`对象调用了`getStatus`，因此`this`指向的就是`data`对象。当我们打印`this.status`时，`data`对象的`status`属性被打印，即`\"🥑\"`。\n\n使用`call`方法，可以更改`this`指向的对象。`data.getStatus.call(this)`是将`this`的指向由`data`对象更改为全局对象。在全局对象上，有一个名为`status`的变量，其值为`”😎“`。因此打印`this.status`时，会打印`“😎”`。"
   },
   {
     "id": 83,
@@ -934,8 +954,8 @@
       "C: `[\"name\", \"age\"]` and `undefined`",
       "D: `Error`"
     ],
-    "answer": "",
-    "explanation": ""
+    "answer": "A",
+    "explanation": "`Object.entries()`方法返回一个给定对象自身可枚举属性的键值对数组，上述情况返回一个二维数组，数组每个元素是一个包含键和值的数组：\n\n`[['name','Lydia'],['age', 21]]`\n\n使用`for-of`循环，我们可以迭代数组中的每个元素，上述情况是子数组。我们可以使用`const [x，y]`在`for-of`循环中解构子数组。`x`等于子数组中的第一个元素，`y`等于子数组中的第二个元素。\n\n第一个子阵列是`[“name”，“Lydia”]`，其中`x`等于`name`，而`y`等于`Lydia`。\n第二个子阵列是`[“age”，21]`，其中`x`等于`age`，而`y`等于`21`。"
   },
   {
     "id": 94,
@@ -945,14 +965,23 @@
       "A: `[\"banana\", \"apple\", \"pear\", \"orange\"]`",
       "B: `[[\"banana\", \"apple\"], \"pear\", \"orange\"]` ",
       "C: `[\"banana\", \"apple\", [\"pear\"], \"orange\"]`",
-      "D: `SyntaxError`",
+      "D: `SyntaxError`"
+    ],
+    "answer": "D",
+    "explanation": "`... args`是剩余参数，剩余参数的值是一个包含所有剩余参数的数组，**并且只能作为最后一个参数**。上述示例中，剩余参数是第二个参数，这是不可能的，并会抛出语法错误。\n\n```javascript\nfunction getItems(fruitList, favoriteFruit, ...args) {\n  return [...fruitList, ...args, favoriteFruit]\n}\n\ngetItems([\"banana\", \"apple\"], \"pear\", \"orange\")\n```\n\n上述例子是有效的，将会返回数组：`[ 'banana', 'apple', 'orange', 'pear' ]`"
+  },
+  {
+    "id": 95,
+    "question": "输出什么？",
+    "code": "function nums(a, b) {\n  if\n  (a > b)\n  console.log('a is bigger')\n  else \n  console.log('b is bigger')\n  return \n  a + b\n}\n\nconsole.log(nums(4, 2))\nconsole.log(nums(1, 2))",
+    "options": [
       "A: `a is bigger`, `6` and `b is bigger`, `3`",
       "B: `a is bigger`, `undefined` and `b is bigger`, `undefined`",
       "C: `undefined` and `undefined`",
       "D: `SyntaxError`"
     ],
-    "answer": "D",
-    "explanation": "`... args`是剩余参数，剩余参数的值是一个包含所有剩余参数的数组，**并且只能作为最后一个参数**。上述示例中，剩余参数是第二个参数，这是不可能的，并会抛出语法错误。\n\n```javascript\nfunction getItems(fruitList, favoriteFruit, ...args) {\n  return [...fruitList, ...args, favoriteFruit]\n}\n\ngetItems([\"banana\", \"apple\"], \"pear\", \"orange\")\n```\n\n上述例子是有效的，将会返回数组：`[ 'banana', 'apple', 'orange', 'pear' ]`\n\n---\n\n###### 95. 输出什么？\n\n```javascript\nfunction nums(a, b) {\n  if\n  (a > b)\n  console.log('a is bigger')\n  else \n  console.log('b is bigger')\n  return \n  a + b\n}\n\nconsole.log(nums(4, 2))\nconsole.log(nums(1, 2))\n```\n\n- A: `a is bigger`, `6` and `b is bigger`, `3`\n- B: `a is bigger`, `undefined` and `b is bigger`, `undefined`\n- C: `undefined` and `undefined`\n- D: `SyntaxError`\n\n答案\n\n#### 答案：B\n\n在 JavaScript 中，我们不必显式地编写分号 (`;`)，但是 JavaScript 引擎仍然在语句之后自动添加分号。这称为**自动分号插入**。例如，一个语句可以是变量，或者像`throw`、`return`、`break`这样的关键字。\n\n在这里，我们在新的一行上写了一个`return`语句和另一个值`a + b `。然而，由于它是一个新行，引擎并不知道它实际上是我们想要返回的值。相反，它会在`return`后面自动添加分号。你可以这样看：\n\n```javascript\n  return;\n  a + b\n```\n\n这意味着永远不会到达`a + b`，因为函数在`return`关键字之后停止运行。如果没有返回值，就像这里，函数返回`undefined`。注意，在`if/else`语句之后没有自动插入！"
+    "answer": "B",
+    "explanation": "在 JavaScript 中，我们不必显式地编写分号 (`;`)，但是 JavaScript 引擎仍然在语句之后自动添加分号。这称为**自动分号插入**。例如，一个语句可以是变量，或者像`throw`、`return`、`break`这样的关键字。\n\n在这里，我们在新的一行上写了一个`return`语句和另一个值`a + b `。然而，由于它是一个新行，引擎并不知道它实际上是我们想要返回的值。相反，它会在`return`后面自动添加分号。你可以这样看：\n\n```javascript\n  return;\n  a + b\n```\n\n这意味着永远不会到达`a + b`，因为函数在`return`关键字之后停止运行。如果没有返回值，就像这里，函数返回`undefined`。注意，在`if/else`语句之后没有自动插入！"
   },
   {
     "id": 96,
@@ -1004,14 +1033,18 @@
       "A: `possible! You should see a therapist after so much JavaScript lol`",
       "B: `Impossible! You should see a therapist after so much JavaScript lol`",
       "C: `possible! You shouldn't see a therapist after so much JavaScript lol`",
-      "D: `Impossible! You shouldn't see a therapist after so much JavaScript lol`",
-      "A: `false` `null` `[]`",
-      "B: `null` `\"\"` `true`",
-      "C: `{}` `\"\"` `[]`",
-      "D: `null` `null` `true`"
+      "D: `Impossible! You shouldn't see a therapist after so much JavaScript lol`"
     ],
     "answer": "B",
     "explanation": "`[]`是一个真值。使用`&&`运算符，如果左侧值是真值，则返回右侧值。在这种情况下，左侧值`[]`是一个真值，所以返回`Im`。\n\n`\"\"`是一个假值。如果左侧值是假的，则不返回任何内容。`n't`不会被退回。"
+  },
+  {
+    "id": 101,
+    "question": "输出什么？",
+    "code": "const one = (false || {} || null)\nconst two = (null || false || \"\")\nconst three = ([] || 0 || true)\n\nconsole.log(one, two, three)",
+    "options": ["A: `false` `null` `[]`", "B: `null` `\"\"` `true`", "C: `{}` `\"\"` `[]`", "D: `null` `null` `true`"],
+    "answer": "C",
+    "explanation": "使用`||`运算符，我们可以返回第一个真值。如果所有值都是假值，则返回最后一个值。\n\n`（false || {} || null）`：空对象`{}`是一个真值。这是第一个（也是唯一的）真值，它将被返回。`one`等于`{}`。\n\n`（null || false ||“”）`：所有值都是假值。这意味着返回传递的值`\"\"`。`two`等于`\"\"`。\n\n`（[] || 0 ||“”）`：空数组`[]`是一个真值。这是第一个返回的真值。`three`等于`[]`。"
   },
   {
     "id": 102,
@@ -1075,18 +1108,22 @@
     "id": 108,
     "question": "哪些方法修改了原数组？",
     "code": "const emojis = ['✨', '🥑', '😍']\n\nemojis.map(x => x + '✨')\nemojis.filter(x => x !== '🥑')\nemojis.find(x => x !== '🥑')\nemojis.reduce((acc, cur) => acc + '✨')\nemojis.slice(1, 2, '✨') \nemojis.splice(1, 2, '✨')",
+    "options": ["A: `All of them`", "B: `map` `reduce` `slice` `splice`", "C: `map` `slice` `splice` ", "D: `splice`"],
+    "answer": "D",
+    "explanation": "使用`splice`方法，我们通过删除，替换或添加元素来修改原始数组。在这种情况下，我们从索引 1 中删除了 2 个元素（我们删除了`'🥑'`和`'😍'`），同时添加了✨emoji 表情。\n\n`map`，`filter`和`slice`返回一个新数组，`find`返回一个元素，而`reduce`返回一个减小的值。"
+  },
+  {
+    "id": 109,
+    "question": "输出什么？",
+    "code": "const food = ['🍕', '🍫', '🥑', '🍔']\nconst info = { favoriteFood: food[0] }\n\ninfo.favoriteFood = '🍝'\n\nconsole.log(food)",
     "options": [
-      "A: `All of them`",
-      "B: `map` `reduce` `slice` `splice`",
-      "C: `map` `slice` `splice` ",
-      "D: `splice`",
       "A: `['🍕', '🍫', '🥑', '🍔']`",
       "B: `['🍝', '🍫', '🥑', '🍔']`",
       "C: `['🍝', '🍕', '🍫', '🥑', '🍔']` ",
       "D: `ReferenceError`"
     ],
-    "answer": "D",
-    "explanation": "使用`splice`方法，我们通过删除，替换或添加元素来修改原始数组。在这种情况下，我们从索引 1 中删除了 2 个元素（我们删除了`'🥑'`和`'😍'`），同时添加了✨emoji 表情。\n\n`map`，`filter`和`slice`返回一个新数组，`find`返回一个元素，而`reduce`返回一个减小的值。"
+    "answer": "A",
+    "explanation": "我们将`info`对象上的`favoriteFood`属性的值设置为披萨表情符号“🍕”的字符串。字符串是原始数据类型。在 JavaScript 中，原始数据类型通过值起作用\n\n在这种情况下，我们将`info`对象上的`favoriteFood`属性的值设置为等于`food`数组中的第一个元素的值，字符串为披萨表情符号（`'🍕'`）。字符串是原始数据类型，并且通过值进行交互，我们更改`info`对象上`favoriteFood`属性的值。food 数组没有改变，因为 favoriteFood 的值只是该数组中第一个元素的值的复制，并且与该元素上的元素没有相同的内存引用食物`[0]`。当我们记录食物时，它仍然是原始数组`['🍕'，'🍫'，'🥑'，'🍔']`。"
   },
   {
     "id": 110,
@@ -1106,8 +1143,8 @@
     "question": "输出什么？",
     "code": "let name = 'Lydia'\n\nfunction getName() {\n  console.log(name)\n  let name = 'Sarah'\n}\n\ngetName()",
     "options": ["A: Lydia", "B: Sarah", "C: `undefined`", "D: `ReferenceError`"],
-    "answer": "",
-    "explanation": ""
+    "answer": "D",
+    "explanation": "每个函数都有其自己的执行上下文。`getName`函数首先在其自身的上下文（范围）内查找，以查看其是否包含我们尝试访问的变量`name`。上述情况，`getName`函数包含其自己的`name`变量：我们用`let`关键字和`Sarah`的值声明变量`name`。\n\n带有`let`关键字（和`const`）的变量被提升，但是与`var`不同，它不会被*** 初始化***。在我们声明（初始化）它们之前，无法访问它们。这称为“暂时性死区”。当我们尝试在声明变量之前访问变量时，JavaScript 会抛出`ReferenceError: Cannot access 'name' before initialization`。\n\n如果我们不在`getName`函数中声明`name`变量，则 javascript 引擎会查看原型链。会找到其外部作用域有一个名为`name`的变量，其值为`Lydia`。在这种情况下，它将打印`Lydia`：\n\n```javascript\nlet name = 'Lydia'\n\nfunction getName() {\n  console.log(name)\n}\n\ngetName() // Lydia\n```"
   },
   {
     "id": 112,
@@ -1329,14 +1366,18 @@
       "A: `['🥑', ['✨', '✨', ['🍕', '🍕']]]`",
       "B: `['🥑', '✨', '✨', ['🍕', '🍕']]`",
       "C: `['🥑', ['✨', '✨', '🍕', '🍕']]`",
-      "D: `['🥑', '✨', '✨', '🍕', '🍕']`",
-      "A: `0`",
-      "B: `1`",
-      "C: `2`",
-      "D: `3`"
+      "D: `['🥑', '✨', '✨', '🍕', '🍕']`"
     ],
     "answer": "B",
     "explanation": "通过方法 `flat`，我们可以创建一个新的，已被扁平化的数组。被扁平化的深度取决于我们传递的值。在这个 case 里，我们传递了值 `1` (并不必要，这是默认值)，相当于只有第一层的数组才会被连接。即这个 case 里的 `['🥑']` and `['✨', '✨', ['🍕', '🍕']]`。连接这两个数组得到结果 `['🥑', '✨', '✨', ['🍕', '🍕']]`."
+  },
+  {
+    "id": 132,
+    "question": "输出什么？",
+    "code": "class Counter {\n\tconstructor() {\n\t\tthis.count = 0;\n\t}\n\n\tincrement() {\n\t\tthis.count++;\n\t}\n}\n\nconst counterOne = new Counter();\ncounterOne.increment();\ncounterOne.increment();\n\nconst counterTwo = counterOne;\ncounterTwo.increment();\n\nconsole.log(counterOne.count);",
+    "options": ["A: `0`", "B: `1`", "C: `2`", "D: `3`"],
+    "answer": "D",
+    "explanation": "`counterOne` 是类 `Counter` 的一个实例。类 Counter 包含一个`count` 属性在它的构造函数里，和一个 `increment` 方法。首先，我们通过 `counterOne.increment()` 调用方法 `increment` 两次。现在，`counterOne.count` 为 `2`.\n\n然后，我们创建一个新的变量 `counterTwo` 并将 `counterOne` 的引用地址赋值给它。因为对象受引用地址的影响，我们刚刚创建了一个新的对象，其引用地址和 `counterOne` 的等价。因此它们指向同一块内存地址，任何对其的副作用都会影响 `counterTwo`。现在 `counterTwo.count` 为 `2`。\n\n我们调用 `counterTwo.increment()` 将 `count` 的值设为 `3`。然后，我们打印 `counterOne` 里的 count，结果为 `3`。"
   },
   {
     "id": 133,

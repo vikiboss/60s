@@ -3,7 +3,7 @@ import { load } from 'cheerio'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchText } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const CACHE_TTL = 10 * 60 * 1000
 
@@ -34,7 +34,7 @@ async function fetchITNews() {
         title,
         description: description.length >= 360 ? `${description.slice(0, 360)}...` : description,
         url,
-        published: dayjs(publishedAt).tz(TZ_SHANGHAI).format(),
+        published: dayjs(publishedAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
         publishedAt,
       })
     }

@@ -8,6 +8,7 @@ import { getIpInfo, getIpInfoSchema } from '../services/ip.ts'
 const route = createRoute({
   method: 'get',
   path: '/ip',
+  tags: ['实用工具'],
   summary: 'IP 查询',
   description: '查询指定 IP 或当前请求来源 IP 的地理与网络信息。',
   request: {

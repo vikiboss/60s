@@ -8,6 +8,7 @@ import { ChangyaSchema, getChangya } from '../services/changya.ts'
 const route = createRoute({
   method: 'get',
   path: '/changya',
+  tags: ['趣味内容'],
   summary: '唱鸭随机作品',
   description: '随机获取一首唱鸭用户演唱作品。',
   responses: {

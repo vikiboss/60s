@@ -9,6 +9,7 @@ import { getOlympicsMedals, MedalsSchema } from '../services/olympics-medals.ts'
 const route = createRoute({
   method: 'get',
   path: '/olympics-medals',
+  tags: ['生活服务'],
   summary: '奥运会奖牌榜',
   description: '获取当前或指定届奥运会的奖牌榜。',
   request: {

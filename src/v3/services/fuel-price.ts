@@ -5,7 +5,7 @@ import { HTTPException } from 'hono/http-exception'
 import fuelRegions from '../data/fuel-regions.json' with { type: 'json' }
 import { withCache } from '../lib/cache.ts'
 import { fetchText } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const CACHE_TTL = 60 * 60 * 1000
 
@@ -89,7 +89,7 @@ async function fetchFuelPrice(target: (typeof sortedFuelRegions)[number]) {
       )
       if (dt.isValid()) {
         if (dt.isBefore(now)) dt = dt.add(1, 'year')
-        nextAdjustment = dt.format()
+        nextAdjustment = dt.format(DATETIME_FORMAT)
         nextAdjustmentAt = dt.valueOf()
       }
     }
@@ -125,7 +125,7 @@ async function fetchFuelPrice(target: (typeof sortedFuelRegions)[number]) {
     trend,
     items,
     url,
-    updated: now.format(),
+    updated: now.format(DATETIME_FORMAT),
     updatedAt: now.valueOf(),
   }
 }

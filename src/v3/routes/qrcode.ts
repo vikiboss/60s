@@ -30,6 +30,7 @@ const QrQuerySchema = z.object({
 const route = createRoute({
   method: 'get',
   path: '/qrcode',
+  tags: ['实用工具'],
   summary: '二维码生成',
   description: '将文本生成二维码。通过 Accept 请求头或 format 参数选择 JSON、纯文本、Markdown 或 GIF 图片。',
   request: { query: QrQuerySchema },

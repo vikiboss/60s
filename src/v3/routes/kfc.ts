@@ -8,6 +8,7 @@ import { getKfc, KfcSchema } from '../services/kfc.ts'
 const route = createRoute({
   method: 'get',
   path: '/kfc',
+  tags: ['趣味内容'],
   summary: '疯狂星期四文案',
   description: '随机或按索引获取疯狂星期四文案。',
   request: {

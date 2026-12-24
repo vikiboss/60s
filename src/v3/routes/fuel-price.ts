@@ -9,6 +9,7 @@ import { FuelPriceSchema, getFuelPrice } from '../services/fuel-price.ts'
 const route = createRoute({
   method: 'get',
   path: '/fuel-price',
+  tags: ['生活服务'],
   summary: '今日油价',
   description: '获取指定地区今日油价及下次调价预测。',
   request: {

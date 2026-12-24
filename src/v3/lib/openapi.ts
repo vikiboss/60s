@@ -14,13 +14,20 @@ export const openApiConfig = {
     description: '60s API v3，使用 Accept 请求头或 format 查询参数进行内容协商。',
   },
   servers: [{ url: '/v3' }],
+  tags: [
+    { name: '新闻资讯', description: '每日新闻、AI 资讯、IT 资讯与历史事件。' },
+    { name: '热搜榜单', description: '各大平台实时热搜与热门榜单。' },
+    { name: '生活服务', description: '天气、能源价格、汇率、每日壁纸与体育赛事。' },
+    { name: '实用工具', description: '查询、翻译、解析与生成工具。' },
+    { name: '趣味内容', description: '随机语录、段子、游戏与娱乐内容。' },
+  ],
 }
 
 export const formatParameter = {
   name: 'format',
   in: 'query',
   required: false,
-  description: '响应格式，优先于 Accept 请求头；通用支持 json、text、markdown，图片接口支持 image、image-4k 等',
+  description: '响应格式，优先于 Accept 请求头；除特殊说明外，支持 json、text、markdown，默认 json',
   schema: { type: 'string' },
 }
 

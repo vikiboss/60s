@@ -9,6 +9,7 @@ import { AINewsSchema, getAINews } from '../services/ai-news.ts'
 const route = createRoute({
   method: 'get',
   path: '/ai-news',
+  tags: ['新闻资讯'],
   summary: 'AI 资讯快报',
   description: '获取每日 AI 资讯快报，支持指定日期或返回全部历史资讯。',
   request: {

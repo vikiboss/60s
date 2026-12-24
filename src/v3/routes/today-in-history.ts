@@ -9,6 +9,7 @@ import { getTodayInHistory, HistorySchema } from '../services/today-in-history.t
 const route = createRoute({
   method: 'get',
   path: '/today-in-history',
+  tags: ['新闻资讯'],
   summary: '历史上的今天',
   description: '获取指定日期历史上发生的事件。',
   request: {

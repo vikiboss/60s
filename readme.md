@@ -1,7 +1,7 @@
 # ⏰ 60s API
 
 > [!IMPORTANT]
-> 
+>
 > 公共 API 已迁移到 Cloudflare Workers，每日额度有限，有能力建议自行部署，~~也可以给我 V 个 Pro 套餐，加点请求额度~~。
 
 ![Update Status](https://github.com/vikiboss/60s-static-host/workflows/schedule/badge.svg) ![GitHub](https://img.shields.io/github/v/release/vikiboss/60s?label=GitHub) ![Docker](https://img.shields.io/docker/v/vikiboss/60s?style=flat&label=Docker) ![Node.js](https://img.shields.io/badge/Node.js-6DA55F?logo=node.js&logoColor=white) ![Bun](https://img.shields.io/badge/Bun-%23000000.svg?logo=bun&logoColor=white) ![Deno](https://img.shields.io/badge/Deno-000000?logo=deno&logoColor=white) [![群](https://img.shields.io/badge/%E4%BC%81%E9%B9%85%E7%BE%A4-595941841-ff69b4)](https://qm.qq.com/q/RpJXzgfAMG)
@@ -47,7 +47,7 @@ curl "https://60s.viki.moe/v2/60s?encoding=image-proxy" --output "$(date +%Y-%m-
 **💡 使用场景**
 
 - 📱 移动应用新闻模块
-- 🖥️ 网站首页资讯展示  
+- 🖥️ 网站首页资讯展示
 - 🤖 聊天机器人新闻推送
 - 📧 邮件订阅日报生成
 - 🔔 桌面通知提醒
@@ -117,13 +117,10 @@ pnpm install && pnpm exec cf deploy
 
 ---
 
-## 📋 数据更新机制
-
-![数据流架构图](./images/arch.png)
-
 ### 🔄 更新策略
+
 - **数据抓取**: GitHub Actions 定时任务
-- **存储方式**: 静态 JSON 文件 + CDN 缓存  
+- **存储方式**: 静态 JSON 文件 + CDN 缓存
 - **更新频率**: 每日自动更新
 
 > 可视化架构图: [60s 更新策略 - Excalidraw](https://excalidraw.com/#json=VRffPBlMuFBkOlTbGe7IH,0C6yClfLME65ZhmQ30ywdg)
@@ -166,11 +163,11 @@ pnpm install && pnpm exec cf deploy
   <img src="https://s2.loli.net/2022/11/16/vZ4xkCopKRmIFVX.jpg" alt="alipay" height="160px" style="margin:24px;"/>
 </div>
 
-
 <details>
 <summary>感谢以下小伙伴的赞赏（点击展开/收起，排名不分先后）</summary>
 
 <!-- 表格 -->
+
 |           赞赏人            |  金额  |  途径  |                  备注                  |
 | :-------------------------: | :----: | :----: | :------------------------------------: |
 |           Update            |  6.66  | WeChat |           感谢大佬的开源分享           |

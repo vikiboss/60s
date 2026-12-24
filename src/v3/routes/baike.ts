@@ -8,6 +8,7 @@ import { BaikeSchema, getBaike } from '../services/baike.ts'
 const route = createRoute({
   method: 'get',
   path: '/baike',
+  tags: ['实用工具'],
   summary: '百度百科词条',
   description: '查询百度百科词条摘要信息。',
   request: {

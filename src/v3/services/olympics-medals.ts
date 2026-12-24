@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception'
 
 import { withCache } from '../lib/cache.ts'
 import { USER_AGENT } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 import { olympicEvents } from './olympics-events.ts'
 
 const ONGOING_EVENT_CODE = 'wmr-owg2026'
@@ -89,7 +89,7 @@ async function fetchOngoingMedals() {
   const now = dayjs().tz(TZ_SHANGHAI)
   return {
     ...ONGOING_EVENT,
-    updated: now.format(),
+    updated: now.format(DATETIME_FORMAT),
     updatedAt: now.valueOf(),
     list,
   }
@@ -180,7 +180,7 @@ async function fetchHistoryMedals(id: string) {
     name: olympicEvents.find((event) => event.id === eventSlug)?.name || eventData.data.title || '-',
     startDate: eventData.data.startDate,
     endDate: eventData.data.finishDate,
-    updated: now.format(),
+    updated: now.format(DATETIME_FORMAT),
     updatedAt: now.valueOf(),
     list,
   }

@@ -9,6 +9,7 @@ import { getHackerNews, HACKER_LABELS, HackerNewsItemSchema } from '../services/
 const route = createRoute({
   method: 'get',
   path: '/hacker-news',
+  tags: ['新闻资讯'],
   summary: 'Hacker News',
   description: '获取 Hacker News 热门、最新或最佳文章。',
   request: {

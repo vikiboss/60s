@@ -7,3 +7,4 @@ _dayjs.extend(timezone)
 
 export const dayjs = _dayjs
 export const TZ_SHANGHAI = 'Asia/Shanghai'
+export const DATETIME_FORMAT = 'YYYY-MM-DD HH:mm:ss'

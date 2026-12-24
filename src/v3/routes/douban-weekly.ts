@@ -14,6 +14,7 @@ import {
 const route = createRoute({
   method: 'get',
   path: '/douban-weekly',
+  tags: ['热搜榜单'],
   summary: '豆瓣一周口碑榜',
   description: '获取豆瓣一周口碑电影、剧集或综艺榜单。',
   request: {

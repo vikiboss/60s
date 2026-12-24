@@ -9,6 +9,7 @@ import { getITRank, ITRankSchema } from '../services/it-rank.ts'
 const route = createRoute({
   method: 'get',
   path: '/it-rank',
+  tags: ['热搜榜单'],
   summary: 'IT 之家排行榜',
   description: '获取 IT 之家日榜、周榜或月榜。',
   request: {

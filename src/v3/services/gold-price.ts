@@ -4,7 +4,7 @@ import { HTTPException } from 'hono/http-exception'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchText, fetchWithTimeout } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const CACHE_TTL = 60 * 60 * 1000
 
@@ -99,7 +99,7 @@ async function fetchGoldPrice() {
       highPrice: list[start + 2] ?? 'N/A',
       lowPrice: list[start + 3] ?? 'N/A',
       unit: METAL_UNITS[name],
-      updated: now.format(),
+      updated: now.format(DATETIME_FORMAT),
       updatedAt: now.valueOf(),
     }))
   }
@@ -125,7 +125,7 @@ async function fetchGoldPrice() {
           price: cleanText($(tds[2]).text()).replace('元/克', '').trim(),
           unit: '元/克',
           priceText: cleanText($(tds[2]).text()),
-          updated: todayDate.format(),
+          updated: todayDate.format(DATETIME_FORMAT),
           updatedAt: todayDate.valueOf(),
         })
       })
@@ -151,7 +151,7 @@ async function fetchGoldPrice() {
           unit: '元/克',
           priceText: cleanText($(tds[2]).text()),
           time,
-          updated: bankTime.format(),
+          updated: bankTime.format(DATETIME_FORMAT),
           updatedAt: bankTime.valueOf(),
         })
       })
@@ -170,7 +170,7 @@ async function fetchGoldPrice() {
           unit: '元/克',
           priceText: cleanText($(tds[1]).text()),
           purity: cleanText($(tds[2]).text()),
-          updated: todayDate.format(),
+          updated: todayDate.format(DATETIME_FORMAT),
           updatedAt: todayDate.valueOf(),
         })
       })

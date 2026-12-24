@@ -8,6 +8,7 @@ import { getAwesomeJsQuestion, QuestionSchema } from '../services/awesome-js.ts'
 const route = createRoute({
   method: 'get',
   path: '/awesome-js',
+  tags: ['趣味内容'],
   summary: 'JavaScript 面试题',
   request: {
     query: z.object({

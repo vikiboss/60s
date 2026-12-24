@@ -3,7 +3,7 @@ import { z } from '@hono/zod-openapi'
 import { withCache } from '../lib/cache.ts'
 import { fetchJson } from '../lib/fetch.ts'
 import { fetchTopHub, HOT_CACHE_TTL } from '../lib/hot.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 export const KuanTopicSchema = z.object({
   id: z.number().int(),
@@ -49,11 +49,11 @@ async function fetchKuan() {
         rating: { score: 0, ratingCount: 0 },
         created: '',
         createdAt: 0,
-        updated: dayjs(now).tz(TZ_SHANGHAI).format(),
+        updated: dayjs(now).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
         updatedAt: now,
       })),
       topicCount: list.length,
-      updated: dayjs(now).tz(TZ_SHANGHAI).format(),
+      updated: dayjs(now).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
       updatedAt: now,
     }
   }
@@ -92,18 +92,18 @@ async function fetchKuanApi(now: number) {
       created: item.dateline
         ? dayjs(item.dateline * 1000)
             .tz(TZ_SHANGHAI)
-            .format()
+            .format(DATETIME_FORMAT)
         : '',
       createdAt: Number(item.dateline ?? 0) * 1000,
       updated: item.lastupdate
         ? dayjs(item.lastupdate * 1000)
             .tz(TZ_SHANGHAI)
-            .format()
+            .format(DATETIME_FORMAT)
         : '',
       updatedAt: Number(item.lastupdate ?? 0) * 1000,
     })),
     topicCount: list.length,
-    updated: dayjs(now).tz(TZ_SHANGHAI).format(),
+    updated: dayjs(now).tz(TZ_SHANGHAI).format(DATETIME_FORMAT),
     updatedAt: now,
   }
 }

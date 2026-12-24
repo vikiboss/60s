@@ -8,6 +8,7 @@ import { getLuck, LuckSchema } from '../services/luck.ts'
 const route = createRoute({
   method: 'get',
   path: '/luck',
+  tags: ['趣味内容'],
   summary: '今日运势',
   request: {
     query: z.object({

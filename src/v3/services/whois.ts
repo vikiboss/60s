@@ -4,7 +4,7 @@ import whois from 'whois-raw'
 
 import { withCache } from '../lib/cache.ts'
 import { USER_AGENT } from '../lib/fetch.ts'
-import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 const WEB_TIMEOUT_MS = 8000
 const WHOIS_TIMEOUT_MS = 10000
@@ -263,7 +263,7 @@ function formatDuration(seconds: number): string {
 function formatDate(value?: string): string {
   if (!value) return ''
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '' : dayjs(date).tz(TZ_SHANGHAI).format()
+  return Number.isNaN(date.getTime()) ? '' : dayjs(date).tz(TZ_SHANGHAI).format(DATETIME_FORMAT)
 }
 
 function parseRawWhois(raw: string, domain: string) {
@@ -296,7 +296,7 @@ function parseRawWhois(raw: string, domain: string) {
     const date = new Date(value)
     return Number.isNaN(date.getTime())
       ? { formatted: '', timestamp: 0 }
-      : { formatted: dayjs(date).tz(TZ_SHANGHAI).format(), timestamp: date.getTime() }
+      : { formatted: dayjs(date).tz(TZ_SHANGHAI).format(DATETIME_FORMAT), timestamp: date.getTime() }
   }
   const createdDate = parseDate(findField(WHOIS_FIELD_MAP.created))
   const updatedDate = parseDate(findField(WHOIS_FIELD_MAP.updated))

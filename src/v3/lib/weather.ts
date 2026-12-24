@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception'
 
 import { withCache } from './cache.ts'
 import { fetchJson } from './fetch.ts'
-import { dayjs, TZ_SHANGHAI } from './time.ts'
+import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from './time.ts'
 
 export const LocationSchema = z.object({
   name: z.string(),
@@ -33,7 +33,7 @@ function formatCompactTime(value: string): string {
 export function formatIsoTime(value: string): string {
   const formatted = formatCompactTime(value)
   const parsed = dayjs.tz(formatted, TZ_SHANGHAI)
-  return parsed.isValid() ? parsed.format() : ''
+  return parsed.isValid() ? parsed.format(DATETIME_FORMAT) : ''
 }
 
 export function formatIsoTimeAt(value: string): number {
@@ -46,7 +46,7 @@ function formatSunrise(date: string, time: string) {
   const normalized = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)} ${time}:00`
   const parsed = dayjs.tz(normalized, TZ_SHANGHAI)
   return {
-    sunrise: parsed.format(),
+    sunrise: parsed.format(DATETIME_FORMAT),
     sunriseAt: parsed.valueOf(),
     sunriseText: time,
   }

@@ -8,6 +8,7 @@ import { getQQProfile, QQUserSchema } from '../services/qq-profile.ts'
 const route = createRoute({
   method: 'get',
   path: '/qq-profile',
+  tags: ['实用工具'],
   summary: 'QQ 用户资料',
   description: '获取 QQ 用户的昵称与头像地址。',
   request: {

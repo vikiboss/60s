@@ -13,6 +13,7 @@ export function createHotRoute(
   return createRoute({
     method: 'get',
     path,
+    tags: ['热搜榜单'],
     summary,
     description,
     request: { query: CacheQuerySchema },
