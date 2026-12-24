@@ -1,8 +1,8 @@
-import type { Context, Env, ErrorHandler } from 'hono'
 import { HTTPException } from 'hono/http-exception'
+import { buildErrorBody, getRequestId } from './lib/response.ts'
 
 import type { V3Env } from './env.ts'
-import { buildErrorBody, getRequestId } from './lib/response.ts'
+import type { Context, Env, ErrorHandler } from 'hono'
 
 const HTTP_ERROR_CODES: Record<number, string> = {
   400: 'BAD_REQUEST',

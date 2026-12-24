@@ -147,7 +147,6 @@ export class Common {
       api_name: '60s-api',
       api_version: pkg.version,
       api_docs: config.docs,
-      api_docs_backup: config.docsBackup,
       author: config.author,
       user_group: config.group,
       github_repo: config.github,

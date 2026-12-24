@@ -32,6 +32,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --link --from=deps /app/node_modules ./node_modules
 COPY --link package.json node.ts license ./
 COPY --link src ./src
+COPY --link skills ./skills
 
 USER node
 

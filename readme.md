@@ -64,7 +64,7 @@ curl "https://60s.viki.moe/v2/60s?encoding=image-proxy" --output "$(date +%Y-%m-
 
 ## 📚 完整 API 列表与文档
 
-完整 API 文档托管在 [docs.60s.viki.moe](https://docs.60s.viki.moe/)，备用地址为 [60s-api.apifox.cn](https://60s-api.apifox.cn/)，持续更新中，欢迎贡献。
+完整 API 文档托管在 [60s-api.apifox.cn](https://60s-api.apifox.cn/)，持续更新中，欢迎贡献。
 
 ---
 

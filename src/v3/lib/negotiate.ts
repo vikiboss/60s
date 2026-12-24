@@ -46,7 +46,8 @@ function matchSpecificity(range: MediaRange, mediaType: string): number {
   return -1
 }
 
-export function selectMediaType(acceptHeader: string | undefined, available: string[]): string | undefined {  if (!acceptHeader?.trim()) return available[0]
+export function selectMediaType(acceptHeader: string | undefined, available: string[]): string | undefined {
+  if (!acceptHeader?.trim()) return available[0]
   if (available.length === 0) return undefined
 
   const ranges = parseAccept(acceptHeader)
