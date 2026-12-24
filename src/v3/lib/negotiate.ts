@@ -3,10 +3,11 @@ import type { Context } from 'hono'
 import type { V3Env } from '../env.ts'
 import { buildErrorBody } from './response.ts'
 
-export type RepresentationBody = string | Uint8Array<ArrayBuffer>
+export type RepresentationBody = string | Uint8Array<ArrayBuffer> | Response
 
 export interface Representation<T> {
   mediaType: string
+  formats?: string[]
   render: (data: T, c: Context<V3Env>) => RepresentationBody | Promise<RepresentationBody>
 }
 
@@ -101,39 +102,51 @@ const MEDIA_TYPE_FORMATS: Record<string, string> = {
   'text/markdown': 'markdown',
 }
 
+function getRepresentationFormats<T>(representation: Representation<T>) {
+  return representation.formats?.length
+    ? representation.formats
+    : [MEDIA_TYPE_FORMATS[representation.mediaType] ?? representation.mediaType]
+}
+
 export async function negotiateResponse<T>(
   c: Context<V3Env>,
   data: T,
   representations: Representation<T>[],
 ): Promise<Response> {
-  const available = representations.map((item) => item.mediaType)
-  const formats = available.map((mediaType) => MEDIA_TYPE_FORMATS[mediaType] ?? mediaType)
+  const available = [...new Set(representations.map((item) => item.mediaType))]
+  const formats = [...new Set(representations.flatMap((item) => getRepresentationFormats(item)))]
   const format = c.req.query('format')?.trim().toLowerCase()
-  let selected: string | undefined
+  let selected: Representation<T> | undefined
 
   if (format) {
-    selected = FORMAT_MEDIA_TYPES[format] ?? (available.includes(format) ? format : undefined)
+    selected = representations.find((item) =>
+      getRepresentationFormats(item).some((alias) => alias.toLowerCase() === format),
+    )
     if (!selected) {
-      return c.json(
-        buildErrorBody(c, {
-          code: 'VALIDATION_ERROR',
-          message: `不支持的 format 参数: ${format}，可选: ${formats.join(', ')}`,
-        }),
-        400,
-      )
-    }
-    if (!available.includes(selected)) {
-      return c.json(
-        buildErrorBody(c, {
-          code: 'NOT_ACCEPTABLE',
-          message: `当前接口不支持该响应格式，可选: ${formats.join(', ')}`,
-        }),
-        406,
-      )
+      const mediaType = FORMAT_MEDIA_TYPES[format] ?? (available.includes(format) ? format : undefined)
+      if (!mediaType) {
+        return c.json(
+          buildErrorBody(c, {
+            code: 'VALIDATION_ERROR',
+            message: `不支持的 format 参数: ${format}，可选: ${formats.join(', ')}`,
+          }),
+          400,
+        )
+      }
+      selected = representations.find((item) => item.mediaType === mediaType)
+      if (!selected) {
+        return c.json(
+          buildErrorBody(c, {
+            code: 'NOT_ACCEPTABLE',
+            message: `当前接口不支持该响应格式，可选: ${formats.join(', ')}`,
+          }),
+          406,
+        )
+      }
     }
   } else {
-    selected = selectMediaType(c.req.header('accept'), available)
-    if (!selected) {
+    const mediaType = selectMediaType(c.req.header('accept'), available)
+    if (!mediaType) {
       return c.json(
         buildErrorBody(c, {
           code: 'NOT_ACCEPTABLE',
@@ -142,15 +155,18 @@ export async function negotiateResponse<T>(
         406,
       )
     }
+    selected = representations.find((item) => item.mediaType === mediaType)!
   }
 
   c.header('Vary', 'Accept')
 
-  const representation = representations.find((item) => item.mediaType === selected)!
-  const contentType =
-    selected === 'application/json' || selected.startsWith('text/') ? `${selected}; charset=utf-8` : selected
-  const body = await representation.render(data, c)
+  const body = await selected.render(data, c)
+  if (body instanceof Response) return body
 
+  const contentType =
+    selected.mediaType === 'application/json' || selected.mediaType.startsWith('text/')
+      ? `${selected.mediaType}; charset=utf-8`
+      : selected.mediaType
   return c.body(body, 200, {
     'Content-Type': contentType,
   })

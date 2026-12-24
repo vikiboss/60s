@@ -7,7 +7,7 @@ export const QuestionSchema = z
   .object({
     id: z.number().int(),
     question: z.string(),
-    code: z.string().optional(),
+    code: z.string(),
     options: z.array(z.string()),
     answer: z.string(),
     explanation: z.string(),
@@ -21,5 +21,5 @@ export function getAwesomeJsQuestion(id?: number) {
 
   if (!item) throw new HTTPException(404, { message: `未找到 ID 为 ${id} 的题目` })
 
-  return item
+  return { ...item, code: item.code ?? '' }
 }

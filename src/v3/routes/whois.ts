@@ -22,9 +22,6 @@ const route = createRoute({
   },
 })
 
-const formatDnssec = (dnssec: boolean | string) =>
-  typeof dnssec === 'boolean' ? (dnssec ? '已签名' : '未签名') : dnssec
-
 export function registerWhoisRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
     const { domain } = c.req.valid('query')
@@ -41,9 +38,9 @@ export function registerWhoisRoute(app: OpenAPIHono<V3Env>) {
           value.registrant.email && `邮箱: ${value.registrant.email}`,
           value.registrant.country && `国家: ${value.registrant.country}`,
           `DNS服务器: ${value.nameservers.join(', ') || '未知'}`,
-          `DNSSEC: ${formatDnssec(value.dnssec)}`,
+          `DNSSEC: ${value.isDnssec ? '已签名' : '未签名'}`,
           `注册时间: ${value.created || '未知'}`,
-          value.durationDesc && `注册时长: ${value.durationDesc}`,
+          value.durationText && `注册时长: ${value.durationText}`,
           `更新时间: ${value.updated || '未知'}`,
           `过期时间: ${value.expires || '未知'}`,
         ]

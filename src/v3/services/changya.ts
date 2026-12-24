@@ -8,10 +8,10 @@ export const ChangyaSchema = z.object({
   user: z.object({
     nickname: z.string(),
     gender: z.string(),
-    avatarUrl: z.string(),
+    avatar: z.string(),
   }),
   song: z.object({
-    name: z.string(),
+    title: z.string(),
     singer: z.string(),
     lyrics: z.array(z.string()),
   }),
@@ -19,7 +19,7 @@ export const ChangyaSchema = z.object({
     url: z.string(),
     duration: z.number(),
     likeCount: z.number(),
-    link: z.string(),
+    pageUrl: z.string(),
     published: z.string(),
     publishedAt: z.number().int(),
   }),
@@ -58,16 +58,17 @@ export async function getChangya() {
 
   const item = pieces[Math.floor(Math.random() * pieces.length)]
   const audioUrl = item.originAudioUrl || item.audioUrl || item.recordUrl || ''
-  const published = item.publishTime ? dayjs(item.publishTime).tz(TZ_SHANGHAI).format() : ''
+  const publishedAt = item.publishTime ? dayjs(item.publishTime).valueOf() || 0 : 0
+  const published = publishedAt ? dayjs(publishedAt).tz(TZ_SHANGHAI).format() : ''
 
   return {
     user: {
       nickname: String(item.nickname ?? ''),
       gender: String(item.gender ?? ''),
-      avatarUrl: String(item.user?.avatarUrl ?? ''),
+      avatar: String(item.user?.avatarUrl ?? ''),
     },
     song: {
-      name: String(item.songName ?? ''),
+      title: String(item.songName ?? ''),
       singer: String(item.artist ?? ''),
       lyrics: String(item.lyric ?? '')
         .split('\n')
@@ -75,11 +76,11 @@ export async function getChangya() {
     },
     audio: {
       url: audioUrl ? decodeURIComponent(audioUrl) : '',
-      duration: Number(item.audioDuration ?? 0) || 0,
+      duration: Math.round((Number(item.audioDuration ?? 0) || 0) / 1000),
       likeCount: Number(item.likeCount ?? 0) || 0,
-      link: `https://m.singduck.cn/user-piece/cont_${item.ugcId}`,
+      pageUrl: `https://m.singduck.cn/user-piece/cont_${item.ugcId}`,
       published,
-      publishedAt: item.publishTime ? new Date(item.publishTime).getTime() : 0,
+      publishedAt,
     },
   }
 }

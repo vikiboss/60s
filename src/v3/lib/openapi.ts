@@ -20,8 +20,8 @@ export const formatParameter = {
   name: 'format',
   in: 'query',
   required: false,
-  description: '响应格式，优先于 Accept 请求头，可选 json、text、markdown',
-  schema: { type: 'string', enum: ['json', 'text', 'markdown'] },
+  description: '响应格式，优先于 Accept 请求头；通用支持 json、text、markdown，图片接口支持 image、image-4k 等',
+  schema: { type: 'string' },
 }
 
 export const successResponse = (dataSchema: z.ZodType, description: string) => ({

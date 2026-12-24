@@ -12,7 +12,7 @@ const MAX_REDIRECTS = 5
 
 export const OgSchema = z.object({
   title: z.string(),
-  image: z.string(),
+  cover: z.string(),
   description: z.string(),
 })
 
@@ -145,15 +145,15 @@ export async function getOgInfo(rawUrl: string) {
   const title = metaContent(['og:title']) || $('title').first().text().trim()
   const description = metaContent(['og:description', 'description'])
   const rawImage = metaContent(['og:image', 'og:image:url', 'twitter:image'])
-  let image = ''
+  let cover = ''
   if (rawImage) {
     try {
       const absolute = new URL(rawImage, response.url)
-      if (absolute.protocol === 'http:' || absolute.protocol === 'https:') image = absolute.href
+      if (absolute.protocol === 'http:' || absolute.protocol === 'https:') cover = absolute.href
     } catch {
       // 忽略无效的图片 URL
     }
   }
 
-  return { title, image, description }
+  return { title, cover, description }
 }

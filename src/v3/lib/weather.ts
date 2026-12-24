@@ -15,10 +15,10 @@ export const LocationSchema = z.object({
 export const SunEventSchema = z.object({
   sunrise: z.string(),
   sunriseAt: z.number().int(),
-  sunriseDesc: z.string(),
+  sunriseText: z.string(),
   sunset: z.string(),
   sunsetAt: z.number().int(),
-  sunsetDesc: z.string(),
+  sunsetText: z.string(),
 })
 
 export const toInt = (value: unknown) => Number.parseInt(String(value ?? '0'), 10) || 0
@@ -48,7 +48,7 @@ function formatSunrise(date: string, time: string) {
   return {
     sunrise: parsed.format(),
     sunriseAt: parsed.valueOf(),
-    sunriseDesc: time,
+    sunriseText: time,
   }
 }
 
@@ -58,10 +58,10 @@ export function parseSunEvent(date: string, sunrise: string, sunset: string) {
   return {
     sunrise: rise.sunrise,
     sunriseAt: rise.sunriseAt,
-    sunriseDesc: sunrise,
+    sunriseText: sunrise,
     sunset: set.sunrise,
     sunsetAt: set.sunriseAt,
-    sunsetDesc: sunset,
+    sunsetText: sunset,
   }
 }
 

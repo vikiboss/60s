@@ -15,8 +15,9 @@ export const HackerNewsItemSchema = z.object({
   hnUrl: z.string(),
   score: z.number().int(),
   author: z.string(),
-  comments: z.number().int(),
-  createdAt: z.string(),
+  commentCount: z.number().int(),
+  created: z.string(),
+  createdAt: z.number().int(),
 })
 
 async function fetchHackerNews(type: HackerNewsType, limit: number) {
@@ -29,6 +30,7 @@ async function fetchHackerNews(type: HackerNewsType, limit: number) {
     .filter((story) => story?.type === 'story' && story?.title)
     .map((story) => {
       const hnUrl = `https://news.ycombinator.com/item?id=${story.id}`
+      const createdAt = story.time ? story.time * 1000 : 0
       return {
         id: story.id,
         title: story.title,
@@ -36,10 +38,9 @@ async function fetchHackerNews(type: HackerNewsType, limit: number) {
         hnUrl,
         score: story.score ?? 0,
         author: story.by ?? '',
-        comments: story.descendants ?? 0,
-        createdAt: dayjs((story.time ?? 0) * 1000)
-          .tz(TZ_SHANGHAI)
-          .format(),
+        commentCount: story.descendants ?? 0,
+        created: createdAt ? dayjs(createdAt).tz(TZ_SHANGHAI).format() : '',
+        createdAt,
       }
     })
 }

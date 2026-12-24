@@ -145,7 +145,7 @@ export const WhoisSchema = z.object({
     country: z.string(),
   }),
   nameservers: z.array(z.string()),
-  dnssec: z.boolean().or(z.string()),
+  isDnssec: z.boolean(),
   created: z.string(),
   updated: z.string(),
   expires: z.string(),
@@ -153,7 +153,7 @@ export const WhoisSchema = z.object({
   updatedAt: z.number().int(),
   expiresAt: z.number().int(),
   duration: z.number().int(),
-  durationDesc: z.string(),
+  durationText: z.string(),
 })
 
 function toPunycode(domain: string) {
@@ -247,8 +247,7 @@ function extractRootDomain(domain: string) {
   return SECOND_LEVEL_TLDS.has(lastTwo) ? parts.slice(-3).join('.') : parts.slice(-2).join('.')
 }
 
-function formatDuration(ms: number): string {
-  const seconds = Math.floor(ms / 1000)
+function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)
   const days = Math.floor(hours / 24)
@@ -264,7 +263,7 @@ function formatDuration(ms: number): string {
 function formatDate(value?: string): string {
   if (!value) return ''
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : dayjs(date).tz(TZ_SHANGHAI).format('YYYY-MM-DD HH:mm:ss')
+  return Number.isNaN(date.getTime()) ? '' : dayjs(date).tz(TZ_SHANGHAI).format()
 }
 
 function parseRawWhois(raw: string, domain: string) {
@@ -296,13 +295,13 @@ function parseRawWhois(raw: string, domain: string) {
     if (!value) return { formatted: '', timestamp: 0 }
     const date = new Date(value)
     return Number.isNaN(date.getTime())
-      ? { formatted: value, timestamp: 0 }
-      : { formatted: dayjs(date).tz(TZ_SHANGHAI).format('YYYY-MM-DD HH:mm:ss'), timestamp: date.getTime() }
+      ? { formatted: '', timestamp: 0 }
+      : { formatted: dayjs(date).tz(TZ_SHANGHAI).format(), timestamp: date.getTime() }
   }
   const createdDate = parseDate(findField(WHOIS_FIELD_MAP.created))
   const updatedDate = parseDate(findField(WHOIS_FIELD_MAP.updated))
   const expiresDate = parseDate(findField(WHOIS_FIELD_MAP.expires))
-  const duration = createdDate.timestamp ? Date.now() - createdDate.timestamp : 0
+  const duration = createdDate.timestamp ? Math.floor((Date.now() - createdDate.timestamp) / 1000) : 0
   const lowerDomain = domain.toLowerCase()
   const unicodeDomain = toUnicode(lowerDomain)
   const isPunycode = lowerDomain.includes('xn--')
@@ -320,7 +319,10 @@ function parseRawWhois(raw: string, domain: string) {
       country: findField(WHOIS_FIELD_MAP.registrantCountry) || '',
     },
     nameservers,
-    dnssec: findField(WHOIS_FIELD_MAP.dnssec) || 'unsigned',
+    isDnssec: (() => {
+      const value = findField(WHOIS_FIELD_MAP.dnssec)
+      return Boolean(value && !/^(unsigned|no|false|0)$/i.test(value))
+    })(),
     created: createdDate.formatted,
     updated: updatedDate.formatted,
     expires: expiresDate.formatted,
@@ -328,7 +330,7 @@ function parseRawWhois(raw: string, domain: string) {
     updatedAt: updatedDate.timestamp,
     expiresAt: expiresDate.timestamp,
     duration,
-    durationDesc: duration ? formatDuration(duration) : '',
+    durationText: duration ? formatDuration(duration) : '',
   }
 }
 
@@ -388,10 +390,10 @@ async function fetchRdap(rootDomain: string) {
   const ldhName = String(data.ldhName ?? '')
   const unicodeDomain = data.unicodeName || toUnicode(ldhName)
   const isPunycode = ldhName !== unicodeDomain
-  const createdTimestamp = createdAt ? new Date(createdAt).getTime() : 0
-  const updatedTimestamp = updatedAt ? new Date(updatedAt).getTime() : 0
-  const expiresTimestamp = expiresAt ? new Date(expiresAt).getTime() : 0
-  const duration = createdTimestamp ? Date.now() - createdTimestamp : 0
+  const createdTimestamp = createdAt ? new Date(createdAt).getTime() || 0 : 0
+  const updatedTimestamp = updatedAt ? new Date(updatedAt).getTime() || 0 : 0
+  const expiresTimestamp = expiresAt ? new Date(expiresAt).getTime() || 0 : 0
+  const duration = createdTimestamp ? Math.floor((Date.now() - createdTimestamp) / 1000) : 0
 
   return {
     domain: ldhName,
@@ -401,7 +403,7 @@ async function fetchRdap(rootDomain: string) {
     registrar: extractRegistrar(data.entities),
     registrant: extractContact(data.entities),
     nameservers: (data.nameservers ?? []).map((ns: any) => String(ns.ldhName ?? '').toLowerCase()),
-    dnssec: data.secureDNS?.delegationSigned ?? false,
+    isDnssec: Boolean(data.secureDNS?.delegationSigned ?? false),
     created: formatDate(createdAt),
     updated: formatDate(updatedAt),
     expires: formatDate(expiresAt),
@@ -409,7 +411,7 @@ async function fetchRdap(rootDomain: string) {
     updatedAt: updatedTimestamp,
     expiresAt: expiresTimestamp,
     duration,
-    durationDesc: duration ? formatDuration(duration) : '',
+    durationText: duration ? formatDuration(duration) : '',
   }
 }
 
@@ -427,7 +429,7 @@ async function fetchWhoisInfo(domain: string) {
           result.created = rawResult.created
           result.createdAt = rawResult.createdAt
           result.duration = rawResult.duration
-          result.durationDesc = rawResult.durationDesc
+          result.durationText = rawResult.durationText
         }
         if (!result.expires) {
           result.expires = rawResult.expires

@@ -10,7 +10,7 @@ export function getRequestId(c: Context<V3Env>): string {
 export function responseMeta(c: Context<V3Env>) {
   return {
     id: getRequestId(c),
-    ts: dayjs().tz(TZ_SHANGHAI).unix(),
+    ts: dayjs().tz(TZ_SHANGHAI).valueOf(),
   }
 }
 

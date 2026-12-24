@@ -35,7 +35,7 @@ export function registerAiNewsRoute(app: OpenAPIHono<V3Env>) {
             ? value.news
                 .map(
                   (item, index) =>
-                    `${index + 1}. ${item.title}\n\n${item.detail}（来自: ${item.source}）\n\n> 详情: ${item.url}`,
+                    `${index + 1}. ${item.title}\n\n${item.description}（来自: ${item.source}）\n\n> 详情: ${item.url}`,
                 )
                 .join('\n\n')
             : '暂无 AI 资讯'

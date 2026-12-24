@@ -32,7 +32,7 @@ export function registerHackerNewsRoute(app: OpenAPIHono<V3Env>) {
     return respondJson(c, data, {
       text: (value) =>
         `Hacker News（${label}）\n\n${value
-          .map((item) => `${item.title}\n${item.score} points by ${item.author}\n${item.url}\n${item.createdAt}`)
+          .map((item) => `${item.title}\n${item.score} points by ${item.author}\n${item.url}\n${item.created}`)
           .join('\n\n')}`,
     })
   })

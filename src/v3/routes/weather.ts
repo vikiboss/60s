@@ -39,7 +39,7 @@ export function registerWeatherRoute(app: OpenAPIHono<V3Env>) {
         ]
         if (value.airQuality)
           lines.push(`AQI ${value.airQuality.aqi} ${value.airQuality.quality} PM2.5:${value.airQuality.pm25}`)
-        if (value.sunrise) lines.push(`日出 ${value.sunrise.sunriseDesc} 日落 ${value.sunrise.sunsetDesc}`)
+        if (value.sunrise) lines.push(`日出 ${value.sunrise.sunriseText} 日落 ${value.sunrise.sunsetText}`)
         for (const alert of value.alerts) lines.push(`预警: ${alert.type}${alert.level}`)
         return lines.join('\n')
       },

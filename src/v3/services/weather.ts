@@ -42,7 +42,7 @@ const AirQualitySchema = z.object({
   o3: z.number().int(),
   so2: z.number().int(),
   rank: z.number().int(),
-  totalCities: z.number().int(),
+  cityCount: z.number().int(),
   updated: z.string(),
   updatedAt: z.number().int(),
 })
@@ -61,7 +61,7 @@ const AlertSchema = z.object({
   province: z.string(),
   city: z.string(),
   county: z.string(),
-  detail: z.string(),
+  description: z.string(),
   updated: z.string(),
   updatedAt: z.number().int(),
 })
@@ -109,7 +109,7 @@ async function fetchRealtime(location: string, city: string, province: string) {
           o3: toInt(air.o3),
           so2: toInt(air.so2),
           rank: toInt(air.rank),
-          totalCities: toInt(air.total),
+          cityCount: toInt(air.total),
           updated: formatIsoTime(air.update_time),
           updatedAt: formatIsoTimeAt(air.update_time),
         }
@@ -133,7 +133,7 @@ async function fetchRealtime(location: string, city: string, province: string) {
           province: String(alarm.province ?? ''),
           city: String(alarm.city ?? ''),
           county: String(alarm.county ?? ''),
-          detail: String(alarm.detail ?? ''),
+          description: String(alarm.detail ?? ''),
           updated: dayjs(alarm.update_time).tz(TZ_SHANGHAI).format(),
           updatedAt: dayjs(alarm.update_time).valueOf(),
         }))

@@ -12,10 +12,10 @@ export const KuanTopicSchema = z.object({
   logo: z.string(),
   cover: z.string(),
   url: z.string(),
-  followers: z.number().int(),
-  comments: z.number().int(),
+  followerCount: z.number().int(),
+  commentCount: z.number().int(),
   hotness: z.number().int(),
-  rating: z.object({ score: z.number(), total: z.number().int() }),
+  rating: z.object({ score: z.number(), ratingCount: z.number().int() }),
   created: z.string(),
   createdAt: z.number().int(),
   updated: z.string(),
@@ -24,7 +24,7 @@ export const KuanTopicSchema = z.object({
 
 export const KuanSchema = z.object({
   topics: z.array(KuanTopicSchema),
-  total: z.number().int(),
+  topicCount: z.number().int(),
   updated: z.string(),
   updatedAt: z.number().int(),
 })
@@ -43,16 +43,16 @@ async function fetchKuan() {
         logo: '',
         cover: '',
         url: item.url,
-        followers: 0,
-        comments: 0,
+        followerCount: 0,
+        commentCount: 0,
         hotness: 0,
-        rating: { score: 0, total: 0 },
+        rating: { score: 0, ratingCount: 0 },
         created: '',
         createdAt: 0,
         updated: dayjs(now).tz(TZ_SHANGHAI).format(),
         updatedAt: now,
       })),
-      total: list.length,
+      topicCount: list.length,
       updated: dayjs(now).tz(TZ_SHANGHAI).format(),
       updatedAt: now,
     }
@@ -82,12 +82,12 @@ async function fetchKuanApi(now: number) {
       logo: String(item.logo ?? ''),
       cover: String(item.cover ?? ''),
       url: `https://www.coolapk.com${item.url ?? ''}`,
-      followers: Number(item.follownum ?? 0) || 0,
-      comments: Number(item.commentnum ?? 0) || 0,
+      followerCount: Number(item.follownum ?? 0) || 0,
+      commentCount: Number(item.commentnum ?? 0) || 0,
       hotness: Number(item.hot_num ?? 0) || 0,
       rating: {
         score: Number.parseFloat(item.star_average_score) || 0,
-        total: Number(item.star_total_count ?? 0) || 0,
+        ratingCount: Number(item.star_total_count ?? 0) || 0,
       },
       created: item.dateline
         ? dayjs(item.dateline * 1000)
@@ -102,7 +102,7 @@ async function fetchKuanApi(now: number) {
         : '',
       updatedAt: Number(item.lastupdate ?? 0) * 1000,
     })),
-    total: list.length,
+    topicCount: list.length,
     updated: dayjs(now).tz(TZ_SHANGHAI).format(),
     updatedAt: now,
   }

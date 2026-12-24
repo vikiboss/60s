@@ -31,7 +31,7 @@ const route = createRoute({
   method: 'get',
   path: '/qrcode',
   summary: '二维码生成',
-  description: '将文本生成二维码。通过 Accept 请求头选择 JSON、纯文本、Markdown 或 GIF 图片。',
+  description: '将文本生成二维码。通过 Accept 请求头或 format 参数选择 JSON、纯文本、Markdown 或 GIF 图片。',
   request: { query: QrQuerySchema },
   responses: {
     200: {
@@ -67,6 +67,7 @@ export function registerQrcodeRoute(app: OpenAPIHono<V3Env>) {
       },
       {
         mediaType: 'image/gif',
+        formats: ['gif', 'image'],
         render: (value) => new Uint8Array(Buffer.from(value.base64, 'base64')),
       },
     ])

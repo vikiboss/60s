@@ -12,6 +12,27 @@ import type { V3Env } from './env.ts'
 
 export { handleV3Error } from './error.ts'
 
+const openApiDocsHtml = `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>60s API 文档</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createApiReference } from 'https://cdn.jsdelivr.net/npm/@scalar/api-reference/esm.js'
+
+      createApiReference('#app', {
+        url: '/v3/openapi.json',
+        localization: { locale: 'zh-CN' },
+        showDeveloperTools: 'never',
+      })
+    </script>
+  </body>
+</html>`
+
 export function createV3App() {
   const app = new OpenAPIHono<V3Env>({
     defaultHook: (result, c) => {
@@ -38,6 +59,7 @@ export function createV3App() {
 
   const openApiDocument = buildOpenApiDocument(app)
   app.get('/openapi.json', (c) => c.json(openApiDocument))
+  app.get('/docs', (c) => c.html(openApiDocsHtml))
 
   const endpoints = Object.keys(openApiDocument.paths).map((path) => `/v3${path}`)
   const versionInfo = buildVersionInfo('v3', endpoints, { openapi: '/v3/openapi.json' })

@@ -12,7 +12,7 @@ const SIXTY_SECONDS_CACHE_TTL = 30 * 60 * 1000
 const NewsLinkSchema = z
   .object({
     title: z.string().openapi({ description: '新闻标题' }),
-    link: z.string().openapi({ description: '新闻链接' }),
+    url: z.string().openapi({ description: '新闻链接' }),
   })
   .openapi('SixtySecondsNewsLink')
 
@@ -21,11 +21,11 @@ export const DailyNewsSchema = z
     date: z.string().openapi({ description: '日期（YYYY-MM-DD）' }),
     news: z
       .array(z.union([z.string(), NewsLinkSchema]))
-      .openapi({ description: '新闻列表；无链接时为字符串数组，有链接时包含 title 与 link' }),
+      .openapi({ description: '新闻列表；无链接时为字符串数组，有链接时包含 title 与 url' }),
     cover: z.string().openapi({ description: '封面图' }),
     tip: z.string().openapi({ description: '微语' }),
     image: z.string().openapi({ description: '图片版本地址' }),
-    link: z.string().openapi({ description: '原文链接' }),
+    url: z.string().openapi({ description: '原文链接' }),
     dayOfWeek: z.string().openapi({ description: '星期' }),
     lunarDate: z.string().openapi({ description: '农历日期' }),
     created: z.string().openapi({ description: '创建时间（ISO 8601）' }),
@@ -64,11 +64,11 @@ interface RawDailyNews {
 
 export interface DailyNews {
   date: string
-  news: (string | { title: string; link: string })[]
+  news: (string | { title: string; url: string })[]
   cover: string
   tip: string
   image: string
-  link: string
+  url: string
   dayOfWeek: string
   lunarDate: string
   created: string
@@ -103,12 +103,12 @@ function normalizeNews(raw: RawDailyNews): DailyNews {
     date: raw.date,
     news: raw.news.map((item) => {
       if (typeof item === 'string') return item
-      return item.link ? { title: item.title, link: item.link } : item.title
+      return item.link ? { title: item.title, url: item.link } : item.title
     }),
     cover: raw.cover,
     tip: raw.tip,
     image: raw.image,
-    link: raw.link,
+    url: raw.link,
     dayOfWeek: getDayOfWeek(raw.date),
     lunarDate: getLunarDate(raw.date),
     created: dayjs(raw.created_at).tz(TZ_SHANGHAI).format(),

@@ -35,7 +35,7 @@ export function registerWeatherForecastRoute(app: OpenAPIHono<V3Env>) {
       text: (value) => {
         const lines = [value.location.name, '', '逐时:']
         value.hourlyForecast.slice(0, 6).forEach((hour) => {
-          lines.push(`${hour.datetime.split(' ')[1] ?? hour.datetime} ${hour.condition} ${hour.temperature}°`)
+          lines.push(`${hour.time} ${hour.condition} ${hour.temperature}°`)
         })
         lines.push('', '未来几日:')
         value.dailyForecast.forEach((day) => {

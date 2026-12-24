@@ -10,7 +10,7 @@ export const TeleplayItemSchema = z.object({
   description: z.string(),
   score: z.number(),
   scoreText: z.string(),
-  cover: z.string().nullable(),
+  cover: z.string(),
   url: z.string(),
 })
 
@@ -27,7 +27,7 @@ async function fetchBaiduTeleplay() {
       description: String(item.desc ?? ''),
       score,
       scoreText: formatScore(score),
-      cover: item.img || null,
+      cover: item.img || '',
       url: String(item.url ?? '').startsWith('http') ? item.url : `https://www.baidu.com${item.url ?? ''}`,
     }
   })

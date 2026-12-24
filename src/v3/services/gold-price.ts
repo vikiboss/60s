@@ -24,7 +24,7 @@ const GoldStoreSchema = z.object({
   product: z.string(),
   price: z.string(),
   unit: z.string(),
-  formatted: z.string(),
+  priceText: z.string(),
   updated: z.string(),
   updatedAt: z.number().int(),
 })
@@ -34,7 +34,7 @@ const BankGoldSchema = z.object({
   product: z.string(),
   price: z.string(),
   unit: z.string(),
-  formatted: z.string(),
+  priceText: z.string(),
   time: z.string(),
   updated: z.string(),
   updatedAt: z.number().int(),
@@ -44,7 +44,7 @@ const RecycleGoldSchema = z.object({
   type: z.string(),
   price: z.string(),
   unit: z.string(),
-  formatted: z.string(),
+  priceText: z.string(),
   purity: z.string(),
   updated: z.string(),
   updatedAt: z.number().int(),
@@ -124,8 +124,8 @@ async function fetchGoldPrice() {
           product: cleanText($(tds[1]).text()).replace(/价格/, ''),
           price: cleanText($(tds[2]).text()).replace('元/克', '').trim(),
           unit: '元/克',
-          formatted: cleanText($(tds[2]).text()),
-          updated: todayDate.format('YYYY-MM-DD'),
+          priceText: cleanText($(tds[2]).text()),
+          updated: todayDate.format(),
           updatedAt: todayDate.valueOf(),
         })
       })
@@ -149,7 +149,7 @@ async function fetchGoldPrice() {
           product: cleanText($(tds[1]).text()).replace(/价格/, ''),
           price: cleanText($(tds[2]).text()).replace('元/克', '').trim(),
           unit: '元/克',
-          formatted: cleanText($(tds[2]).text()),
+          priceText: cleanText($(tds[2]).text()),
           time,
           updated: bankTime.format(),
           updatedAt: bankTime.valueOf(),
@@ -168,9 +168,9 @@ async function fetchGoldPrice() {
           type: cleanText($(tds[0]).text()).replace(/价格/, ''),
           price: cleanText($(tds[1]).text()).replace('元/克', '').trim(),
           unit: '元/克',
-          formatted: cleanText($(tds[1]).text()),
+          priceText: cleanText($(tds[1]).text()),
           purity: cleanText($(tds[2]).text()),
-          updated: todayDate.format('YYYY-MM-DD'),
+          updated: todayDate.format(),
           updatedAt: todayDate.valueOf(),
         })
       })

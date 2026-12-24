@@ -22,10 +22,10 @@ function buildSixtySecondsRss(items: DailyNews[], selfUrl: string): string {
       const pubDate = dayjs(item.date).tz(TZ_SHANGHAI).format('ddd, DD MMM YYYY 00:00:00 ZZ')
       const newsHtml = item.news
         .map((entry, index) => {
-          const newsItem = typeof entry === 'string' ? { title: entry, link: '' } : entry
+          const newsItem = typeof entry === 'string' ? { title: entry, url: '' } : entry
           const text = `${index + 1}. ${escapeXml(newsItem.title)}`
-          if (newsItem.link) {
-            return `<p>${text}<br/><a href="${escapeXml(newsItem.link)}" target="_blank">🔗 ${escapeXml(newsItem.link)}</a></p>`
+          if (newsItem.url) {
+            return `<p>${text}<br/><a href="${escapeXml(newsItem.url)}" target="_blank">🔗 ${escapeXml(newsItem.url)}</a></p>`
           }
           return `<p>${text}</p>`
         })

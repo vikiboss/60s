@@ -11,7 +11,8 @@ export const ITNewsItemSchema = z.object({
   title: z.string(),
   description: z.string(),
   url: z.string(),
-  publishedAt: z.string(),
+  published: z.string(),
+  publishedAt: z.number().int(),
 })
 
 async function fetchITNews() {
@@ -25,14 +26,16 @@ async function fetchITNews() {
     const rawDescription = $(el).find('description').first().text() ?? ''
     const description = rawDescription.replace(/<[^>]+>/g, '').trim()
     const pubDate = $(el).find('pubDate').first().text().trim()
-    const timestamp = pubDate ? new Date(pubDate).getTime() : Date.now()
+    const parsedTimestamp = pubDate ? new Date(pubDate).getTime() : Date.now()
+    const publishedAt = Number.isNaN(parsedTimestamp) ? Date.now() : parsedTimestamp
 
     if (title && url) {
       items.push({
         title,
         description: description.length >= 360 ? `${description.slice(0, 360)}...` : description,
         url,
-        publishedAt: dayjs(timestamp).tz(TZ_SHANGHAI).format(),
+        published: dayjs(publishedAt).tz(TZ_SHANGHAI).format(),
+        publishedAt,
       })
     }
   })

@@ -30,7 +30,7 @@ export function registerOlympicsMedalsRoute(app: OpenAPIHono<V3Env>) {
 
     return respondJson(c, data, {
       text: (value) =>
-        `${value.eventName}\n更新时间: ${value.updated}\n\n${value.list
+        `${value.name}\n更新时间: ${value.updated}\n\n${value.list
           .map(
             (item) => `${item.rank}. ${item.country} 金${item.gold} 银${item.silver} 铜${item.bronze} 共 ${item.total}`,
           )

@@ -8,7 +8,7 @@ import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 export const QuarkItemSchema = z.object({
   id: z.string(),
   title: z.string(),
-  summary: z.string(),
+  description: z.string(),
   content: z.string(),
   source: z.string(),
   cover: z.string(),
@@ -18,7 +18,7 @@ export const QuarkItemSchema = z.object({
       width: z.number(),
       height: z.number(),
       type: z.string(),
-      description: z.string().optional(),
+      description: z.string(),
     }),
   ),
   category: z.array(z.string()),
@@ -54,7 +54,7 @@ async function fetchQuark() {
   return articles.map((article) => ({
     id: String(article.id ?? ''),
     title: String(article.title ?? ''),
-    summary: String(article.summary ?? '')
+    description: String(article.summary ?? '')
       .replace(/[，；,;。]?(查看)?((更多)|(详情))(>>)?/, '。')
       .replace(/>>/, '。'),
     content: cleanHtml(article.content || ''),
@@ -65,7 +65,7 @@ async function fetchQuark() {
       width: Number(img.width ?? 0) || 0,
       height: Number(img.height ?? 0) || 0,
       type: String(img.type || 'jpg'),
-      ...(img.description ? { description: String(img.description) } : {}),
+      description: String(img.description ?? ''),
     })),
     category: Array.isArray(article.category) ? article.category : [],
     tags: Array.isArray(article.tags) ? article.tags : [],

@@ -30,7 +30,7 @@ export function registerFuelPriceRoute(app: OpenAPIHono<V3Env>) {
 
     return respondJson(c, data, {
       text: (value) =>
-        `今日油价 (${value.region})\n\n${value.items.map((item) => `${item.name}: ${item.priceDesc}`).join('\n')}${value.trend ? `\n\n${value.trend.description}` : ''}\n\n更新时间: ${value.updated}`,
+        `今日油价 (${value.region})\n\n${value.items.map((item) => `${item.name}: ${item.priceText}`).join('\n')}${value.trend ? `\n\n${value.trend.description}` : ''}\n\n更新时间: ${value.updated}`,
     })
   })
 }

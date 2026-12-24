@@ -9,7 +9,7 @@ const CACHE_TTL = 10 * 60 * 1000
 
 export const AINewsItemSchema = z.object({
   title: z.string(),
-  detail: z.string(),
+  description: z.string(),
   url: z.string(),
   source: z.string(),
   date: z.string(),
@@ -37,7 +37,7 @@ function normalizeDateText(dateText: string, requestDate: string): string {
 async function fetchAINews(requestDate: string, all: boolean) {
   const html = await fetchText('https://ai-bot.cn/daily-ai-news/')
   const $ = load(html)
-  const rawNews: Array<{ title: string; detail: string; url: string; source: string; date: string }> = []
+  const rawNews: Array<{ title: string; description: string; url: string; source: string; date: string }> = []
 
   $('.news-date').each((_, dateEl) => {
     const $dateEl = $(dateEl)
@@ -47,7 +47,7 @@ async function fetchAINews(requestDate: string, all: boolean) {
       const $content = $(itemEl).find('.news-content')
       const title = $content.find('h2 a').text().trim()
       const href = $content.find('h2 a').attr('href') ?? ''
-      const detail = $content
+      const description = $content
         .find('p.text-muted')
         .contents()
         .filter(function () {
@@ -60,7 +60,7 @@ async function fetchAINews(requestDate: string, all: boolean) {
       if (title) {
         rawNews.push({
           title,
-          detail,
+          description,
           url: href.startsWith('http') ? href : `https://ai-bot.cn${href}`,
           source,
           date: normalizeDateText(dateText, all ? dayjs().tz(TZ_SHANGHAI).format('YYYY-MM-DD') : requestDate),

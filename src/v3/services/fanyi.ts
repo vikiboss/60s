@@ -93,13 +93,13 @@ export const TranslateSchema = z.object({
   source: z.object({
     text: z.string(),
     type: z.string(),
-    typeDesc: z.string(),
+    typeText: z.string(),
     pronounce: z.string(),
   }),
   target: z.object({
     text: z.string(),
     type: z.string(),
-    typeDesc: z.string(),
+    typeText: z.string(),
     pronounce: z.string(),
   }),
 })
@@ -120,13 +120,13 @@ export async function getTranslate(text: string, from: string, to: string) {
     source: {
       text: responseItems.map((e) => e.src).join('') || '',
       type: sourceType || '',
-      typeDesc: langMap.get(sourceType)?.label || '',
+      typeText: langMap.get(sourceType)?.label || '',
       pronounce: responseItems.map((e) => e.srcPronounce).join('') || '',
     },
     target: {
       text: responseItems.map((e) => e.tgt).join('') || '',
       type: targetType || '',
-      typeDesc: langMap.get(targetType)?.label || '',
+      typeText: langMap.get(targetType)?.label || '',
       pronounce: responseItems.map((e) => e.tgtPronounce).join('') || '',
     },
   }

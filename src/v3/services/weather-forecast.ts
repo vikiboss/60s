@@ -12,7 +12,8 @@ import {
 } from '../lib/weather.ts'
 
 const HourlyForecastSchema = z.object({
-  datetime: z.string(),
+  date: z.string(),
+  time: z.string(),
   temperature: z.number().int(),
   condition: z.string(),
   conditionCode: z.string(),
@@ -56,12 +57,11 @@ async function fetchForecast(location: string, city: string, province: string, d
     hourlyForecast: Array.isArray(weatherData.forecast_1h)
       ? weatherData.forecast_1h.slice(0, 48).map((hour: any) => {
           const value = String(hour.update_time ?? '')
-          const datetime =
-            value.length >= 12
-              ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)} ${value.slice(8, 10)}:${value.slice(10, 12)}`
-              : value
+          const date = value.length >= 8 ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}` : ''
+          const time = value.length >= 12 ? `${value.slice(8, 10)}:${value.slice(10, 12)}` : ''
           return {
-            datetime,
+            date,
+            time,
             temperature: toInt(hour.degree),
             condition: String(hour.weather ?? ''),
             conditionCode: String(hour.weather_code ?? ''),

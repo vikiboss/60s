@@ -10,9 +10,9 @@ export const BaiduHotItemSchema = z.object({
   description: z.string(),
   score: z.number(),
   scoreText: z.string(),
-  cover: z.string().nullable(),
-  tag: z.string().nullable(),
-  tagText: z.string().nullable(),
+  cover: z.string(),
+  tag: z.string(),
+  tagText: z.string(),
   url: z.string(),
 })
 
@@ -33,9 +33,9 @@ async function fetchBaiduHot() {
         description: item.desc ?? '',
         score,
         scoreText: formatScore(score),
-        cover: item.img || null,
-        tag: item.hotTag ?? null,
-        tagText: hotTagMap[item.hotTag] ?? null,
+        cover: item.img || '',
+        tag: item.hotTag ?? '',
+        tagText: hotTagMap[item.hotTag] ?? '',
         url: String(item.url ?? '').startsWith('http') ? item.url : `https://www.baidu.com${item.url ?? ''}`,
       }
     })

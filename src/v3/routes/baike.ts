@@ -28,7 +28,7 @@ export function registerBaikeRoute(app: OpenAPIHono<V3Env>) {
     const data = await getBaike(word)
 
     return respondJson(c, data, {
-      text: (value) => `${value.title}: ${value.abstract} (详情: ${value.url})`,
+      text: (value) => `${value.title}: ${value.content} (详情: ${value.url})`,
     })
   })
 }

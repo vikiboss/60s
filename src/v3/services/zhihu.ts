@@ -13,7 +13,8 @@ export const ZhihuItemSchema = z.object({
   answerCount: z.number().int(),
   followerCount: z.number().int(),
   commentCount: z.number().int(),
-  createdAt: z.string(),
+  created: z.string(),
+  createdAt: z.number().int(),
   url: z.string(),
 })
 
@@ -23,7 +24,7 @@ async function fetchZhihu() {
 
   return list.map((item, index) => {
     const target = item.target ?? {}
-    const created = target.created ? target.created * 1000 : 0
+    const createdAt = target.created ? target.created * 1000 : 0
 
     return {
       rank: index + 1,
@@ -34,7 +35,8 @@ async function fetchZhihu() {
       answerCount: target.answer_count ?? 0,
       followerCount: target.follower_count ?? 0,
       commentCount: target.comment_count ?? 0,
-      createdAt: formatTimestamp(created),
+      created: formatTimestamp(createdAt),
+      createdAt,
       url: String(target.url ?? '')
         .replace('api.', 'www.')
         .replace('questions', 'question'),

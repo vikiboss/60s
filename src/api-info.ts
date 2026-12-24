@@ -18,7 +18,7 @@ export function buildApiInfo() {
     formats: {
       available: ['json', 'text', 'markdown'],
       default: 'json',
-      usage: '通过以下两种方式指定响应格式',
+      usage: '支持通过以下两种方式指定响应格式',
       accept: {
         json: 'Accept: application/json',
         text: 'Accept: text/plain',
@@ -31,9 +31,10 @@ export function buildApiInfo() {
       },
     },
     entrypoints: {
-      v3: '/v3',
-      v2: '/v2',
-      openapi: '/v3/openapi.json',
+      apifox: config.docs,
+      skill: config.skill,
+      openapiDocs: '/v3/docs',
+      openapiJson: '/v3/openapi.json',
     },
     updated: {
       text: pkg.updateTime,
@@ -71,12 +72,23 @@ function escapeHtml(value: string) {
 
 export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin: string) {
   const entrypointLabels: Record<string, string> = {
-    v3: 'v3 接口',
-    v2: 'v2 接口',
-    openapi: 'OpenAPI 文档',
+    apifox: '在线文档',
+    skill: 'AI Skill',
+    openapiDocs: '调试面板',
+    openapiJson: 'OpenAPI',
   }
   const entrypoints = Object.entries(info.entrypoints)
     .map(([key, path]) => `<li><a href="${escapeHtml(path)}">${escapeHtml(entrypointLabels[key] ?? key)}</a></li>`)
+    .join('\n        ')
+  const versionLabels: Record<string, string> = {
+    v3: 'v3 API（推荐）',
+    v2: 'v2 API（已停止维护）',
+  }
+  const versions = Object.entries(info.versions)
+    .map(
+      ([key, detail]) =>
+        `<li><a href="${escapeHtml(detail.baseUrl)}">${escapeHtml(versionLabels[key] ?? key)}</a></li>`,
+    )
     .join('\n        ')
   const skillUrl = new URL(info.links.skill, origin).href
   const quickStartPrompt = `请阅读 ${skillUrl}，帮我接入 ${info.name}。`
@@ -101,11 +113,13 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       a:hover, a:focus-visible { text-decoration: underline; }
       code { background: #f3f4f6; padding: 2px 4px; border-radius: 4px; }
       .muted { color: #6b7280; font-size: 14px; }
-      .quick-start { position: relative; }
-      .quick-start code { display: block; padding: 10px 68px 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; word-break: break-all; }
-      .quick-start button { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); border: none; background: #e5e7eb; color: #374151; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
-      .quick-start:hover button, .quick-start button:focus-visible { opacity: 1; }
-      .quick-start button:hover { background: #d1d5db; }
+      .quick-start { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 8px 10px 14px; background: #f3f4f6; border-radius: 8px; }
+      .quick-start code { flex: 1; min-width: 0; padding: 0; background: transparent; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; color: #111827; word-break: break-all; }
+      .quick-start button { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 76px; height: 32px; padding: 0 10px; border: none; border-radius: 6px; background: #e5e7eb; color: #374151; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s, color 0.15s; }
+      .quick-start button:hover { background: #d1d5db; color: #111827; }
+      .quick-start button:active { background: #cbd5e1; }
+      .quick-start button:focus-visible { outline: 2px solid #374151; outline-offset: 2px; }
+      .quick-start button[data-copied='true'] { background: #374151; color: #fff; }
     </style>
   </head>
   <body>
@@ -117,23 +131,43 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       <p class="muted">复制下方文案给 AI，帮你快速开始。</p>
       <div class="quick-start">
         <code id="quick-start-prompt">${escapeHtml(quickStartPrompt)}</code>
-        <button type="button" id="copy-prompt">复制</button>
+        <button type="button" id="copy-prompt" aria-label="复制快速开始文案">复制</button>
       </div>
       <script>
         const button = document.querySelector('#copy-prompt')
         const prompt = document.querySelector('#quick-start-prompt')
         button.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(prompt.textContent)
-          button.textContent = '已复制'
-          setTimeout(() => (button.textContent = '复制'), 1500)
+          try {
+            await navigator.clipboard.writeText(prompt.textContent)
+            button.textContent = '已复制'
+            button.dataset.copied = 'true'
+          } catch {
+            button.textContent = '复制失败'
+          }
+          setTimeout(() => {
+            button.textContent = '复制'
+            delete button.dataset.copied
+          }, 1500)
         })
       </script>
-      <h2>关键入口</h2>
+      <h2>快速入口</h2>
       <ul class="link-list">
         ${entrypoints}
       </ul>
+      <h2>版本</h2>
+      <ul>
+        ${versions}
+      </ul>
+      <h2>核心 API 用法</h2>
+      <p>每天六十秒看世界新闻，支持多种格式：</p>
+      <ul>
+        <li>文本：<a href="${escapeHtml(info.formats.format.text)}"><code>${escapeHtml(info.formats.format.text)}</code></a></li>
+        <li>Markdown：<a href="${escapeHtml(info.formats.format.markdown)}"><code>${escapeHtml(info.formats.format.markdown)}</code></a></li>
+        <li>JSON：<a href="${escapeHtml(info.formats.format.json)}"><code>${escapeHtml(info.formats.format.json)}</code></a></li>
+        <li>图片：<a href="/v3/60s?format=image"><code>/v3/60s?format=image</code></a></li>
+      </ul>
       <h2>响应格式</h2>
-      <p>支持 ${info.formats.available.map((format) => `<code>${escapeHtml(format)}</code>`).join(' / ')}，默认 <code>${escapeHtml(info.formats.default)}</code>。</p>
+      <p>除特殊说明外，所有 API 支持 ${info.formats.available.map((format) => `<code>${escapeHtml(format)}</code>`).join(' / ')}，默认 <code>${escapeHtml(info.formats.default)}</code>。</p>
       <p class="muted">${escapeHtml(info.formats.usage)}：</p>
       <ul>
         <li>
@@ -145,18 +179,13 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
           </ul>
         </li>
         <li>
-          <code>format</code> 查询参数
+          <code>format</code> 查询参数（备选方案）
           <ul>
             <li>JSON: 不填或者设置为 <code>${escapeHtml(info.formats.format.json)}</code></li>
             <li>文本: <code>${escapeHtml(info.formats.format.text)}</code></li>
             <li>Markdown: <code>${escapeHtml(info.formats.format.markdown)}</code></li>
           </ul>
         </li>
-      </ul>
-      <h2>文档</h2>
-      <ul class="link-list">
-        <li><a href="${escapeHtml(info.links.docs)}">API 文档</a></li>
-        <li><a href="${escapeHtml(info.links.skill)}">AI Skill</a></li>
       </ul>
       <h2>社区</h2>
       <ul class="link-list">

@@ -8,10 +8,9 @@ export const TiebaItemSchema = z.object({
   rank: z.number().int(),
   title: z.string(),
   description: z.string(),
-  abstract: z.string(),
   score: z.number(),
   scoreText: z.string(),
-  avatar: z.string().nullable(),
+  avatar: z.string(),
   url: z.string(),
 })
 
@@ -26,10 +25,9 @@ async function fetchTieba() {
       rank: index + 1,
       title: item.topic_name ?? '',
       description: item.topic_desc ?? '',
-      abstract: item.abstract ?? '',
       score,
       scoreText: formatScore(score),
-      avatar: item.topic_avatar || item.topic_default_avatar || null,
+      avatar: item.topic_avatar || item.topic_default_avatar || '',
       url: item.topic_url ?? '',
     }
   })

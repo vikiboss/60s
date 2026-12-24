@@ -7,7 +7,7 @@ import { fetchJson } from '../lib/fetch.ts'
 export const BaikeSchema = z.object({
   title: z.string(),
   description: z.string(),
-  abstract: z.string(),
+  content: z.string(),
   cover: z.string(),
   hasOther: z.boolean(),
   url: z.string(),
@@ -35,7 +35,7 @@ async function fetchBaike(word: string) {
   return {
     title: String(data.title ?? ''),
     description: String(data.desc ?? ''),
-    abstract: String(data.abstract ?? ''),
+    content: String(data.abstract ?? ''),
     cover: String(data.image ?? ''),
     hasOther: Boolean(data.hasOther),
     url: String(data.url ?? ''),

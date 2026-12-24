@@ -4,9 +4,9 @@ import { HTTPException } from 'hono/http-exception'
 import { fetchText } from '../lib/fetch.ts'
 
 export const QQUserSchema = z.object({
-  qq: z.string(),
+  id: z.string(),
   nickname: z.string(),
-  avatarUrl: z.string(),
+  avatar: z.string(),
   avatarSize: z.number().int(),
 })
 
@@ -31,6 +31,6 @@ export async function getQQProfile(qq: string, size: number) {
   }
 
   const nickname = data?.[qq]?.[6] || ''
-  const avatarUrl = `https://q.qlogo.cn/headimg_dl?dst_uin=${qq}&spec=${size}`
-  return { qq, nickname, avatarUrl, avatarSize: size }
+  const avatar = `https://q.qlogo.cn/headimg_dl?dst_uin=${qq}&spec=${size}`
+  return { id: qq, nickname, avatar, avatarSize: size }
 }

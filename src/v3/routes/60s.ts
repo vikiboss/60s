@@ -16,7 +16,7 @@ const route = createRoute({
   method: 'get',
   path: '/60s',
   summary: '每天 60 秒读懂世界',
-  description: '获取每日 60s 新闻简报。通过 Accept 请求头选择 JSON、纯文本、Markdown 或 PNG 图片。',
+  description: '获取每日 60s 新闻简报。通过 Accept 请求头或 format 参数选择 JSON、纯文本、Markdown 或 PNG 图片。',
   request: {
     query: SixtySecondsQuerySchema,
   },
@@ -33,7 +33,7 @@ const route = createRoute({
         },
         'text/markdown': {
           schema: z.string(),
-          example: 'date: 2026-12-22\nnews:\n  - title: 新闻标题\n    link: https://example.com',
+          example: 'date: 2026-12-22\nnews:\n  - title: 新闻标题\n    url: https://example.com',
         },
         'image/png': {
           schema: z.string().openapi({ format: 'binary' }),
@@ -85,6 +85,7 @@ export function register60sRoute(app: OpenAPIHono<V3Env>) {
       },
       {
         mediaType: 'image/png',
+        formats: ['png', 'image'],
         render: async (data) => fetchImage(data),
       },
     ])

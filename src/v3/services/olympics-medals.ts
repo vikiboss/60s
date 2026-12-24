@@ -8,8 +8,8 @@ import { olympicEvents } from './olympics-events.ts'
 
 const ONGOING_EVENT_CODE = 'wmr-owg2026'
 const ONGOING_EVENT = {
-  eventId: 'milano-cortina-2026',
-  eventName: '2026年米兰科尔蒂纳冬奥会',
+  id: 'milano-cortina-2026',
+  name: '2026年米兰科尔蒂纳冬奥会',
   startDate: '2026-02-06',
   endDate: '2026-02-22',
 }
@@ -26,8 +26,8 @@ const CountryMedalSchema = z.object({
 })
 
 export const MedalsSchema = z.object({
-  eventId: z.string(),
-  eventName: z.string(),
+  id: z.string(),
+  name: z.string(),
   startDate: z.string(),
   endDate: z.string(),
   updated: z.string(),
@@ -89,7 +89,7 @@ async function fetchOngoingMedals() {
   const now = dayjs().tz(TZ_SHANGHAI)
   return {
     ...ONGOING_EVENT,
-    updated: now.format('YYYY-MM-DD HH:mm:ss'),
+    updated: now.format(),
     updatedAt: now.valueOf(),
     list,
   }
@@ -176,23 +176,23 @@ async function fetchHistoryMedals(id: string) {
 
   const now = dayjs().tz(TZ_SHANGHAI)
   return {
-    eventId: eventSlug,
-    eventName: olympicEvents.find((event) => event.id === eventSlug)?.name || eventData.data.title || '-',
+    id: eventSlug,
+    name: olympicEvents.find((event) => event.id === eventSlug)?.name || eventData.data.title || '-',
     startDate: eventData.data.startDate,
     endDate: eventData.data.finishDate,
-    updated: now.format('YYYY-MM-DD HH:mm:ss'),
+    updated: now.format(),
     updatedAt: now.valueOf(),
     list,
   }
 }
 
 export function getOlympicsMedals(id?: string, forceUpdate = false) {
-  const isOngoing = !id || id === ONGOING_EVENT.eventId
+  const isOngoing = !id || id === ONGOING_EVENT.id
   return withCache(
-    `olympics:medals:${isOngoing ? ONGOING_EVENT.eventId : id}`,
+    `olympics:medals:${isOngoing ? ONGOING_EVENT.id : id}`,
     60 * 1000,
     () =>
-      isOngoing ? fetchOngoingMedals().catch(() => fetchHistoryMedals(ONGOING_EVENT.eventId)) : fetchHistoryMedals(id!),
+      isOngoing ? fetchOngoingMedals().catch(() => fetchHistoryMedals(ONGOING_EVENT.id)) : fetchHistoryMedals(id!),
     forceUpdate,
   )
 }

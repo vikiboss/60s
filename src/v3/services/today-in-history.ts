@@ -11,7 +11,7 @@ export const HistoryItemSchema = z.object({
   year: z.string(),
   type: z.string(),
   description: z.string(),
-  link: z.string(),
+  url: z.string(),
 })
 
 export const HistorySchema = z.object({
@@ -50,7 +50,7 @@ export async function getTodayInHistory(date: string | undefined, forceUpdate = 
         year: String(event.year ?? ''),
         type: String(event.type ?? 'event'),
         description,
-        link: String(event.link ?? ''),
+        url: String(event.link ?? ''),
       }
     })
     .toSorted((a, b) => Number(a.year) - Number(b.year))

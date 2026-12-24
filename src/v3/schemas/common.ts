@@ -3,7 +3,7 @@ import { z } from '@hono/zod-openapi'
 export const MetaSchema = z
   .object({
     id: z.string().openapi({ description: '请求 ID，用于日志追踪' }),
-    ts: z.number().int().openapi({ description: '响应时间戳（秒）' }),
+    ts: z.number().int().openapi({ description: '响应时间戳（毫秒）' }),
   })
   .openapi('Meta')
 
