@@ -178,7 +178,7 @@ const WhoisSchema = z.object({
 
 const route = createRoute({
   method: 'get',
-  path: '/tool/whois',
+  path: '/whois',
   summary: 'WHOIS 查询',
   description: '查询域名 WHOIS / RDAP 注册信息。',
   request: {

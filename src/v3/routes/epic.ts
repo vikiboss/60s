@@ -30,7 +30,7 @@ const GameSchema = z
 
 const route = createRoute({
   method: 'get',
-  path: '/epic/free',
+  path: '/epic',
   summary: 'Epic Games 免费游戏',
   description: '获取 Epic Games 商店当前和即将免费的游戏列表。',
   request: { query: CacheQuerySchema },

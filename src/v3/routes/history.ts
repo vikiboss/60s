@@ -43,7 +43,7 @@ const errorResponse = (description: string) => ({
 
 const route = createRoute({
   method: 'get',
-  path: '/history/today',
+  path: '/today-in-history',
   summary: '历史上的今天',
   description: '获取指定日期历史上发生的事件。',
   request: {

@@ -22,7 +22,7 @@ const OlympicEventSchema = z.object({
 
 const route = createRoute({
   method: 'get',
-  path: '/olympics/events',
+  path: '/olympics-events',
   summary: '奥运会赛事列表',
   description: '获取历届夏季和冬季奥运会赛事列表。',
   responses: {
@@ -86,7 +86,7 @@ const MedalsSchema = z.object({
 
 const medalsRoute = createRoute({
   method: 'get',
-  path: '/olympics/medals',
+  path: '/olympics-medals',
   summary: '奥运会奖牌榜',
   description: '获取当前或指定届奥运会的奖牌榜。',
   request: {

@@ -20,7 +20,7 @@
 
 **📡 API 调用示例**
 
-> 主域名 (60s.viki.moe) 每日请求额度有限，限流配置较严格，仅供开发调试使用。生产环境建议自行部署，或使用他人分享的 [公共实例](https://docs.60s-api.viki.moe/7306811m0)。
+> 主域名 (60s.viki.moe) 每日请求额度有限，限流配置较严格，仅供开发调试使用。生产环境建议自行部署，或使用他人分享的 [公共实例](https://docs.60s.viki.moe/7306811m0)。
 
 ```bash
 # JSON 格式 (默认)
@@ -64,13 +64,13 @@ curl "https://60s.viki.moe/v2/60s?encoding=image-proxy" --output "$(date +%Y-%m-
 
 ## 📚 完整 API 列表与文档
 
-完整 API 文档托管在 [Apifox](https://docs.60s-api.viki.moe)，持续更新中，欢迎贡献。
+完整 API 文档托管在 [docs.60s.viki.moe](https://docs.60s.viki.moe/)，备用地址为 [60s-api.apifox.cn](https://60s-api.apifox.cn/)，持续更新中，欢迎贡献。
 
 ---
 
 ## 🚀 快速开始
 
-你可以通过 [API 文档](https://docs.60s-api.viki.moe) 中提供的 [官方实例](https://60s.viki.moe) 或者 [社区公共实例](https://docs.60s-api.viki.moe/7306811m0) 快速开始。如果你想要更多的**掌控感**和**稳定性保证**，也可以通过下面的方式自行部署。
+你可以通过 [API 文档](https://docs.60s.viki.moe/) 中提供的 [官方实例](https://60s.viki.moe) 或者 [社区公共实例](https://docs.60s.viki.moe/7306811m0) 快速开始。如果你想要更多的**掌控感**和**稳定性保证**，也可以通过下面的方式自行部署。
 
 ### 📦 一键部署
 
@@ -153,7 +153,7 @@ pnpm install && pnpm exec cf deploy
 
 - **QQ 群**: [![加入群聊](https://img.shields.io/badge/%E4%BC%81%E9%B5%9D%E7%BE%A4-595941841-ff69b4)](https://qm.qq.com/q/RpJXzgfAMG) (问题反馈、使用交流)
 - **GitHub**: [Issues](https://github.com/vikiboss/60s/issues) (Bug 报告、功能建议)
-- **文档**: [API 文档](https://docs.60s-api.viki.moe) (详细使用说明)
+- **文档**: [API 文档](https://docs.60s.viki.moe/) (详细使用说明)
 
 ## 💰 赞赏项目
 

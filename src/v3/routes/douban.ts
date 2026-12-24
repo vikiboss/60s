@@ -54,7 +54,7 @@ const errorResponse = (description: string) => ({
 
 const route = createRoute({
   method: 'get',
-  path: '/douban/weekly',
+  path: '/douban-weekly',
   summary: '豆瓣一周口碑榜',
   description: '获取豆瓣一周口碑电影、剧集或综艺榜单。',
   request: {

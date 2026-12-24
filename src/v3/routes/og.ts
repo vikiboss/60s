@@ -21,7 +21,7 @@ const OgSchema = z.object({
 
 const route = createRoute({
   method: 'get',
-  path: '/tool/og',
+  path: '/og',
   summary: 'Open Graph 信息解析',
   description: '解析目标网页的标题、描述和预览图。',
   request: {

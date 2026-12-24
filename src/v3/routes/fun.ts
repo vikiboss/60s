@@ -83,7 +83,7 @@ function pickByIndex<T>(items: T[], index: number | undefined, label: string): {
 
 const answerRoute = createRoute({
   method: 'get',
-  path: '/fun/answer',
+  path: '/answer',
   summary: '答案之书',
   request: {
     query: z.object({
@@ -98,7 +98,7 @@ const answerRoute = createRoute({
 
 const hitokotoRoute = createRoute({
   method: 'get',
-  path: '/fun/hitokoto',
+  path: '/hitokoto',
   summary: '一言',
   request: { query: IndexQuerySchema },
   responses: {
@@ -109,7 +109,7 @@ const hitokotoRoute = createRoute({
 
 const duanziRoute = createRoute({
   method: 'get',
-  path: '/fun/duanzi',
+  path: '/duanzi',
   summary: '段子',
   request: { query: IndexQuerySchema },
   responses: {
@@ -120,7 +120,7 @@ const duanziRoute = createRoute({
 
 const dadJokeRoute = createRoute({
   method: 'get',
-  path: '/fun/dad-joke',
+  path: '/dad-joke',
   summary: '冷笑话',
   request: { query: IndexQuerySchema },
   responses: {
@@ -131,7 +131,7 @@ const dadJokeRoute = createRoute({
 
 const luckRoute = createRoute({
   method: 'get',
-  path: '/fun/luck',
+  path: '/luck',
   summary: '今日运势',
   request: { query: IndexQuerySchema },
   responses: {
@@ -142,7 +142,7 @@ const luckRoute = createRoute({
 
 const awesomeJsRoute = createRoute({
   method: 'get',
-  path: '/fun/awesome-js',
+  path: '/awesome-js',
   summary: 'JavaScript 面试题',
   request: {
     query: z.object({
@@ -247,7 +247,7 @@ funRouter.openapi(awesomeJsRoute, async (c) => {
 
 const fabingRoute = createRoute({
   method: 'get',
-  path: '/fun/fabing',
+  path: '/fabing',
   summary: '发病文学',
   description: '随机或按索引获取发病文学。',
   request: {
@@ -264,7 +264,7 @@ const fabingRoute = createRoute({
 
 const kfcRoute = createRoute({
   method: 'get',
-  path: '/fun/kfc',
+  path: '/kfc',
   summary: '疯狂星期四文案',
   description: '随机或按索引获取疯狂星期四文案。',
   request: {

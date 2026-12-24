@@ -1,14 +1,12 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import { HTTPException } from 'hono/http-exception'
-import { filesize } from 'filesize'
 
 import { USER_AGENT } from '../lib/fetch.ts'
 import type { V3Env } from '../env.ts'
-import { withCache } from '../lib/cache.ts'
 import { fetchJson, fetchText } from '../lib/fetch.ts'
 import { respondJson } from '../lib/respond.ts'
 import { dayjs, TZ_SHANGHAI } from '../lib/time.ts'
-import { CacheQuerySchema, MetaSchema } from '../schemas/common.ts'
+import { MetaSchema } from '../schemas/common.ts'
 import { ErrorSchema } from '../schemas/error.ts'
 
 const successResponse = (dataSchema: z.ZodType, description: string) => ({
@@ -65,67 +63,9 @@ const LyricSchema = z.object({
   rawLyric: z.string(),
 })
 
-const NcmChartSchema = z.object({
-  id: z.number().int(),
-  name: z.string(),
-  description: z.string().nullable(),
-  cover: z.string(),
-  updateFrequency: z.string(),
-  updated: z.string(),
-  updatedAt: z.number().int(),
-  created: z.string(),
-  createdAt: z.number().int(),
-  url: z.string(),
-})
-
-const NcmQualitySchema = z
-  .object({
-    size: z.number().int(),
-    sizeText: z.string(),
-    bitrate: z.number().int(),
-    extension: z.string(),
-  })
-  .nullable()
-
-const NcmTrackSchema = z.object({
-  id: z.number().int(),
-  rank: z.number().int(),
-  chartName: z.string(),
-  title: z.string(),
-  artists: z.array(
-    z.object({
-      id: z.number().int(),
-      name: z.string(),
-      cover: z.string(),
-      url: z.string(),
-    }),
-  ),
-  album: z.object({
-    id: z.number().int(),
-    name: z.string(),
-    cover: z.string(),
-    published: z.string(),
-    publishedAt: z.number().int(),
-    company: z.string(),
-  }),
-  duration: z.number().int(),
-  durationText: z.string(),
-  popularity: z.number(),
-  score: z.number(),
-  fee: z.number(),
-  status: z.number(),
-  quality: z.object({
-    sq: NcmQualitySchema,
-    hq: NcmQualitySchema,
-    mq: NcmQualitySchema,
-    lq: NcmQualitySchema,
-  }),
-  url: z.string(),
-})
-
 const changyaRoute = createRoute({
   method: 'get',
-  path: '/music/changya',
+  path: '/changya',
   summary: '唱鸭随机作品',
   description: '随机获取一首唱鸭用户演唱作品。',
   responses: {
@@ -136,7 +76,7 @@ const changyaRoute = createRoute({
 
 const lyricRoute = createRoute({
   method: 'get',
-  path: '/music/lyric',
+  path: '/lyric',
   summary: '歌词搜索',
   description: '按歌曲名或关键词搜索 QQ 音乐歌词。',
   request: {
@@ -148,35 +88,6 @@ const lyricRoute = createRoute({
   responses: {
     200: successResponse(LyricSchema, '歌词'),
     404: errorResponse('未找到歌曲或歌词'),
-    502: errorResponse('上游服务请求失败'),
-  },
-})
-
-const ncmChartsRoute = createRoute({
-  method: 'get',
-  path: '/music/ncm/charts',
-  summary: '网易云音乐榜单',
-  description: '获取网易云音乐榜单列表。',
-  request: { query: CacheQuerySchema },
-  responses: {
-    200: successResponse(z.array(NcmChartSchema), '网易云音乐榜单列表'),
-    502: errorResponse('上游服务请求失败'),
-  },
-})
-
-const ncmChartRoute = createRoute({
-  method: 'get',
-  path: '/music/ncm/charts/{id}',
-  summary: '网易云音乐榜单详情',
-  description: '获取指定网易云音乐榜单的歌曲列表。',
-  request: {
-    params: z.object({ id: z.string().regex(/^\d+$/, '榜单 ID 需为数字') }),
-    query: CacheQuerySchema.extend({
-      size: z.coerce.number().int().min(1).max(100).default(36).openapi({ description: '返回歌曲数量，默认 36' }),
-    }),
-  },
-  responses: {
-    200: successResponse(z.array(NcmTrackSchema), '榜单歌曲列表'),
     502: errorResponse('上游服务请求失败'),
   },
 })
@@ -515,88 +426,6 @@ async function fetchLyric(query: string, clean: boolean) {
   }
 }
 
-async function fetchNcmCharts() {
-  const body = await fetchJson<any>('https://music.163.com/api/toplist', {
-    headers: { Referer: 'https://music.163.com/' },
-  })
-  const list: any[] = body?.list ?? []
-
-  return list.map((rank) => ({
-    id: Number(rank.id ?? 0),
-    name: String(rank.name ?? ''),
-    description: rank.description ?? null,
-    cover: String(rank.coverImgUrl ?? ''),
-    updateFrequency: String(rank.updateFrequency ?? ''),
-    updated: rank.updateTime ? dayjs(rank.updateTime).tz(TZ_SHANGHAI).format() : '',
-    updatedAt: Number(rank.updateTime ?? 0),
-    created: rank.createTime ? dayjs(rank.createTime).tz(TZ_SHANGHAI).format() : '',
-    createdAt: Number(rank.createTime ?? 0),
-    url: `https://music.163.com/#/discover/toplist?id=${rank.id}`,
-  }))
-}
-
-function formatDuration(ms: number): string {
-  const minutes = Math.floor(ms / 60000)
-  const seconds = Math.floor((ms % 60000) / 1000)
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`
-}
-
-function mapQuality(music: any) {
-  return music
-    ? {
-        size: Number(music.size ?? 0),
-        sizeText: filesize(Number(music.size ?? 0)),
-        bitrate: Number(music.bitrate ?? 0),
-        extension: String(music.extension ?? ''),
-      }
-    : null
-}
-
-async function fetchNcmChart(id: string, size: number) {
-  const body = await fetchJson<any>(`https://music.163.com/api/playlist/detail?id=${id}`, {
-    headers: { Referer: 'https://music.163.com/' },
-  })
-  const result = body?.result
-
-  if (!result) throw new HTTPException(502, { message: `获取榜单 ${id} 失败` })
-
-  return ((result.tracks ?? []) as any[]).slice(0, size).map((track, index) => ({
-    id: Number(track.id ?? 0),
-    rank: index + 1,
-    chartName: String(result.name ?? ''),
-    title: String(track.name ?? ''),
-    artists: ((track.artists ?? []) as any[]).map((artist) => ({
-      id: Number(artist.id ?? 0),
-      name: String(artist.name ?? ''),
-      cover: String(artist.picUrl ?? ''),
-      url: `https://music.163.com/#/artist?id=${artist.id}`,
-    })),
-    album: {
-      id: Number(track.album?.id ?? 0),
-      name: String(track.album?.name ?? '未知专辑'),
-      cover: String(track.album?.picUrl || track.album?.blurPicUrl || ''),
-      published: track.album?.publishTime
-        ? dayjs(track.album.publishTime).tz(TZ_SHANGHAI).format('YYYY-MM-DD')
-        : '未知日期',
-      publishedAt: Number(track.album?.publishTime ?? 0),
-      company: String(track.album?.company ?? ''),
-    },
-    duration: Number(track.duration ?? 0),
-    durationText: formatDuration(Number(track.duration ?? 0)),
-    popularity: Number(track.popularity ?? 0),
-    score: Number(track.score ?? 0),
-    fee: Number(track.fee ?? 0),
-    status: Number(track.status ?? 0),
-    quality: {
-      sq: mapQuality(track.sqMusic),
-      hq: mapQuality(track.hMusic),
-      mq: mapQuality(track.mMusic),
-      lq: mapQuality(track.lMusic),
-    },
-    url: `https://music.163.com/#/song?id=${track.id}`,
-  }))
-}
-
 export const musicRouter = new OpenAPIHono<V3Env>()
 
 musicRouter.openapi(changyaRoute, async (c) => {
@@ -617,54 +446,5 @@ musicRouter.openapi(lyricRoute, async (c) => {
     text: (value) => value.formatted,
     markdown: (value) =>
       `# ${value.title}\n\n**演唱**: ${value.artists.join(', ')}\n\n**专辑**: ${value.album}\n\n---\n\n${value.formatted}`,
-  })
-})
-
-musicRouter.openapi(ncmChartsRoute, async (c) => {
-  const { forceUpdate } = c.req.valid('query')
-  const data = await withCache('music:ncm:charts', 30 * 60 * 1000, fetchNcmCharts, forceUpdate)
-
-  return respondJson(c, data, {
-    text: (value) =>
-      `网易云音乐榜单\n\n${value.map((item, index) => `${index + 1}. ${item.name} (${item.updateFrequency})`).join('\n')}`,
-    markdown: (value) =>
-      `# 网易云音乐榜单\n\n${value
-        .slice(0, 20)
-        .map(
-          (item, index) =>
-            `### ${index + 1}. [${item.name}](${item.url})\n\n${item.description ? `${item.description}\n\n` : ''}${item.cover ? `![${item.name}](${item.cover})\n\n` : ''}**更新时间**: ${item.updated}`,
-        )
-        .join('\n\n')}`,
-  })
-})
-
-musicRouter.openapi(ncmChartRoute, async (c) => {
-  const { id } = c.req.valid('param')
-  const { size, forceUpdate } = c.req.valid('query')
-  const data = await withCache(
-    `music:ncm:chart:${id}:${size}`,
-    30 * 60 * 1000,
-    () => fetchNcmChart(id, size),
-    forceUpdate,
-  )
-
-  return respondJson(c, data, {
-    text: (value) =>
-      `网易云音乐${value[0]?.chartName ?? ''}\n\n${value
-        .map(
-          (item, index) =>
-            `${index + 1}. ${item.title} - ${item.artists
-              .slice(0, 2)
-              .map((a) => a.name)
-              .join('、')}`,
-        )
-        .join('\n')}`,
-    markdown: (value) =>
-      `# 网易云音乐${value[0]?.chartName ?? ''}\n\n${value
-        .map(
-          (item, index) =>
-            `### ${index + 1}. [${item.title}](${item.url}) \`${item.durationText}\`\n\n**歌手**: ${item.artists.map((a) => `[${a.name}](${a.url})`).join(' / ')}\n\n**专辑**: ${item.album.name}\n\n**热度**: ${item.popularity} | **评分**: ${item.score}`,
-        )
-        .join('\n\n')}`,
   })
 })

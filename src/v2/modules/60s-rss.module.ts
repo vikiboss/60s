@@ -144,7 +144,7 @@ ${footerHtml}
     <lastBuildDate>${buildDate}</lastBuildDate>
     <atom:link href="https://60s-api.viki.moe/v2/60s/rss" rel="self" type="application/rss+xml"/>
     <image>
-      <url>https://60s-static.viki.moe/favicon.ico</url>
+      <url>https://image.viki.moe/share/60s.png</url>
       <title>每天 60s 读懂世界</title>
       <link>https://60s-static.viki.moe</link>
     </image>

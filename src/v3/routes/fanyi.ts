@@ -160,7 +160,7 @@ const LangSchema = z.object({
 
 const translateRoute = createRoute({
   method: 'get',
-  path: '/tool/fanyi',
+  path: '/fanyi',
   summary: '文本翻译',
   description: '使用有道翻译接口翻译文本。',
   request: {
@@ -194,7 +194,7 @@ const translateRoute = createRoute({
 
 const langsRoute = createRoute({
   method: 'get',
-  path: '/tool/fanyi/langs',
+  path: '/fanyi-langs',
   summary: '翻译支持语言列表',
   description: '获取翻译服务支持的语言列表。',
   responses: {

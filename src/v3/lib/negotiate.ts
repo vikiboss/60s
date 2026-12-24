@@ -46,8 +46,7 @@ function matchSpecificity(range: MediaRange, mediaType: string): number {
   return -1
 }
 
-export function selectMediaType(acceptHeader: string | undefined, available: string[]): string | undefined {
-  if (!acceptHeader?.trim()) return available[0]
+export function selectMediaType(acceptHeader: string | undefined, available: string[]): string | undefined {  if (!acceptHeader?.trim()) return available[0]
   if (available.length === 0) return undefined
 
   const ranges = parseAccept(acceptHeader)
@@ -87,27 +86,64 @@ export function selectMediaType(acceptHeader: string | undefined, available: str
   return best?.mediaType
 }
 
+const FORMAT_MEDIA_TYPES: Record<string, string> = {
+  json: 'application/json',
+  text: 'text/plain',
+  txt: 'text/plain',
+  markdown: 'text/markdown',
+  md: 'text/markdown',
+}
+
+const MEDIA_TYPE_FORMATS: Record<string, string> = {
+  'application/json': 'json',
+  'text/plain': 'text',
+  'text/markdown': 'markdown',
+}
+
 export async function negotiateResponse<T>(
   c: Context<V3Env>,
   data: T,
   representations: Representation<T>[],
 ): Promise<Response> {
-  const selected = selectMediaType(
-    c.req.header('accept'),
-    representations.map((item) => item.mediaType),
-  )
+  const available = representations.map((item) => item.mediaType)
+  const formats = available.map((mediaType) => MEDIA_TYPE_FORMATS[mediaType] ?? mediaType)
+  const format = c.req.query('format')?.trim().toLowerCase()
+  let selected: string | undefined
+
+  if (format) {
+    selected = FORMAT_MEDIA_TYPES[format] ?? (available.includes(format) ? format : undefined)
+    if (!selected) {
+      return c.json(
+        buildErrorBody(c, {
+          code: 'VALIDATION_ERROR',
+          message: `不支持的 format 参数: ${format}，可选: ${formats.join(', ')}`,
+        }),
+        400,
+      )
+    }
+    if (!available.includes(selected)) {
+      return c.json(
+        buildErrorBody(c, {
+          code: 'NOT_ACCEPTABLE',
+          message: `当前接口不支持该响应格式，可选: ${formats.join(', ')}`,
+        }),
+        406,
+      )
+    }
+  } else {
+    selected = selectMediaType(c.req.header('accept'), available)
+    if (!selected) {
+      return c.json(
+        buildErrorBody(c, {
+          code: 'NOT_ACCEPTABLE',
+          message: `不支持的响应类型，可选: ${formats.join(', ')}`,
+        }),
+        406,
+      )
+    }
+  }
 
   c.header('Vary', 'Accept')
-
-  if (!selected) {
-    return c.json(
-      buildErrorBody(c, {
-        code: 'NOT_ACCEPTABLE',
-        message: `不支持的响应类型，可选: ${representations.map((item) => item.mediaType).join(', ')}`,
-      }),
-      406,
-    )
-  }
 
   const representation = representations.find((item) => item.mediaType === selected)!
   const contentType =

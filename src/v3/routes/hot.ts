@@ -289,26 +289,26 @@ async function fetchTieba() {
   })
 }
 
-const weiboRoute = createRouteConfig('/hot/weibo', '微博热搜', '获取微博实时热搜榜。', WeiboItemSchema, '微博热搜列表')
-const zhihuRoute = createRouteConfig('/hot/zhihu', '知乎热榜', '获取知乎实时热榜。', ZhihuItemSchema, '知乎热榜列表')
-const biliRoute = createRouteConfig('/hot/bilibili', 'B站热搜', '获取 B 站实时热搜。', BiliItemSchema, 'B站热搜列表')
-const douyinRoute = createRouteConfig('/hot/douyin', '抖音热搜', '获取抖音实时热搜。', DouyinItemSchema, '抖音热搜列表')
+const weiboRoute = createRouteConfig('/weibo', '微博热搜', '获取微博实时热搜榜。', WeiboItemSchema, '微博热搜列表')
+const zhihuRoute = createRouteConfig('/zhihu', '知乎热榜', '获取知乎实时热榜。', ZhihuItemSchema, '知乎热榜列表')
+const biliRoute = createRouteConfig('/bilibili', 'B站热搜', '获取 B 站实时热搜。', BiliItemSchema, 'B站热搜列表')
+const douyinRoute = createRouteConfig('/douyin', '抖音热搜', '获取抖音实时热搜。', DouyinItemSchema, '抖音热搜列表')
 const toutiaoRoute = createRouteConfig(
-  '/hot/toutiao',
+  '/toutiao',
   '头条热搜',
   '获取今日头条实时热搜。',
   ToutiaoItemSchema,
   '头条热搜列表',
 )
 const baiduHotRoute = createRouteConfig(
-  '/hot/baidu',
+  '/baidu',
   '百度热搜',
   '获取百度实时热搜。',
   BaiduHotItemSchema,
   '百度热搜列表',
 )
 const tiebaRoute = createRouteConfig(
-  '/hot/tieba',
+  '/tieba',
   '贴吧热议',
   '获取百度贴吧热门话题。',
   TiebaItemSchema,
@@ -680,22 +680,22 @@ async function fetchBaiduTeleplay() {
 }
 
 const rednoteRoute = createRouteConfig(
-  '/hot/rednote',
+  '/rednote',
   '小红书热点',
   '获取小红书实时热点。',
   RednoteItemSchema,
   '小红书热点列表',
 )
 const dongchediRoute = createRouteConfig(
-  '/hot/dongchedi',
+  '/dongchedi',
   '懂车帝热搜',
   '获取懂车帝实时热搜。',
   DongchediItemSchema,
   '懂车帝热搜列表',
 )
-const quarkRoute = createRouteConfig('/hot/quark', '夸克热点', '获取夸克热点文章。', QuarkItemSchema, '夸克热点列表')
+const quarkRoute = createRouteConfig('/quark', '夸克热点', '获取夸克热点文章。', QuarkItemSchema, '夸克热点列表')
 const teleplayRoute = createRouteConfig(
-  '/hot/baidu/teleplay',
+  '/baidu-teleplay',
   '百度电视剧榜',
   '获取百度电视剧榜单。',
   TeleplayItemSchema,
@@ -703,7 +703,7 @@ const teleplayRoute = createRouteConfig(
 )
 const kuanRoute = createRoute({
   method: 'get',
-  path: '/hot/kuan',
+  path: '/kuan',
   summary: '酷安热门话题',
   description: '获取酷安热门话题列表。',
   request: { query: CacheQuerySchema },

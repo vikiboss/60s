@@ -16,7 +16,7 @@ const QQUserSchema = z.object({
 
 const route = createRoute({
   method: 'get',
-  path: '/tool/qq/profile',
+  path: '/qq-profile',
   summary: 'QQ 用户资料',
   description: '获取 QQ 用户的昵称与头像地址。',
   request: {

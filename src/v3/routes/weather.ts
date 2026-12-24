@@ -144,7 +144,7 @@ const baseQuery = CacheQuerySchema.extend({
 
 const realtimeRoute = createRoute({
   method: 'get',
-  path: '/weather/realtime',
+  path: '/weather',
   summary: '实时天气',
   description: '获取指定城市的实时天气、空气质量、日出日落、生活指数与预警信息。',
   request: { query: baseQuery },
@@ -157,7 +157,7 @@ const realtimeRoute = createRoute({
 
 const forecastRoute = createRoute({
   method: 'get',
-  path: '/weather/forecast',
+  path: '/weather-forecast',
   summary: '天气预报',
   description: '获取指定城市的逐小时与逐日天气预报。',
   request: {

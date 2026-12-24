@@ -1,6 +1,4 @@
-import crypto from 'node:crypto'
 import { Buffer } from 'node:buffer'
-import { brotliCompressSync, brotliDecompressSync, deflateSync, gzipSync, inflateSync, unzipSync } from 'node:zlib'
 
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import qrcode, { type Params } from 'yaqrcode'
@@ -27,131 +25,6 @@ const successResponse = (dataSchema: z.ZodType, description: string) => ({
 const errorResponse = (description: string) => ({
   description,
   content: { 'application/json': { schema: ErrorSchema } },
-})
-
-const TransformPairSchema = z.object({
-  encoded: z.string(),
-  decoded: z.string(),
-})
-
-const HashSchema = z.object({
-  source: z.string(),
-  md5: z.string(),
-  sha: z.object({
-    sha1: z.string(),
-    sha256: z.string(),
-    sha512: z.string(),
-  }),
-  base64: TransformPairSchema,
-  url: TransformPairSchema,
-  gzip: TransformPairSchema,
-  deflate: TransformPairSchema,
-  brotli: TransformPairSchema,
-})
-
-const hashContent = (content: string) => {
-  const hash = (algorithm: string) => crypto.createHash(algorithm).update(content).digest('hex')
-  const binary = Buffer.from(content)
-
-  return {
-    source: content,
-    md5: hash('md5'),
-    sha: {
-      sha1: hash('sha1'),
-      sha256: hash('sha256'),
-      sha512: hash('sha512'),
-    },
-    base64: {
-      encoded: binary.toString('base64'),
-      decoded: Buffer.from(content, 'base64').toString('utf8'),
-    },
-    url: {
-      encoded: encodeURIComponent(content),
-      decoded: (() => {
-        try {
-          return decodeURIComponent(content)
-        } catch {
-          return ''
-        }
-      })(),
-    },
-    gzip: {
-      encoded: gzipSync(binary).toString('hex'),
-      decoded: (() => {
-        try {
-          return unzipSync(Buffer.from(content.replace(/\s*/g, ''), 'hex')).toString('utf8')
-        } catch {
-          return ''
-        }
-      })(),
-    },
-    deflate: {
-      encoded: deflateSync(binary).toString('hex'),
-      decoded: (() => {
-        try {
-          return inflateSync(Buffer.from(content.replace(/\s*/g, ''), 'hex')).toString('utf8')
-        } catch {
-          return ''
-        }
-      })(),
-    },
-    brotli: {
-      encoded: brotliCompressSync(binary).toString('hex'),
-      decoded: (() => {
-        try {
-          return brotliDecompressSync(Buffer.from(content.replace(/\s*/g, ''), 'hex')).toString('utf8')
-        } catch {
-          return ''
-        }
-      })(),
-    },
-  }
-}
-
-const hashViews = {
-  text: (value: z.infer<typeof HashSchema>) =>
-    `Hash 等编码转换结果\n\nsource => ${value.source}\nmd5 => ${value.md5}\nsha1 => ${value.sha.sha1}\nsha256 => ${value.sha.sha256}\nsha512 => ${value.sha.sha512}\nbase64.encoded => ${value.base64.encoded}\nbase64.decoded => ${value.base64.decoded}\nurl.encoded => ${value.url.encoded}\nurl.decoded => ${value.url.decoded}`,
-  markdown: (value: z.infer<typeof HashSchema>) =>
-    `# Hash & 编码转换\n\n## 原始内容\n\n\`\`\`\n${value.source}\n\`\`\`\n\n## Hash 值\n\n**MD5**: \`${value.md5}\`\n\n**SHA1**: \`${value.sha.sha1}\`\n\n**SHA256**: \`${value.sha.sha256}\`\n\n**SHA512**: \`${value.sha.sha512}\`\n\n## 编码结果\n\n### Base64\n- **编码**: \`${value.base64.encoded}\`\n- **解码**: \`${value.base64.decoded}\`\n\n### URL\n- **编码**: \`${value.url.encoded}\`\n- **解码**: \`${value.url.decoded}\``,
-}
-
-const hashGetRoute = createRoute({
-  method: 'get',
-  path: '/tool/hash',
-  summary: 'Hash 与编码转换',
-  description: '计算字符串的 MD5、SHA、Base64、URL 编码及压缩结果。',
-  request: {
-    query: z.object({
-      content: z.string().min(1).openapi({ description: '待处理内容' }),
-    }),
-  },
-  responses: {
-    200: successResponse(HashSchema, 'Hash 与编码转换结果'),
-    400: errorResponse('参数校验失败'),
-  },
-})
-
-const hashPostRoute = createRoute({
-  method: 'post',
-  path: '/tool/hash',
-  summary: 'Hash 与编码转换（POST）',
-  description: '通过请求体提交字符串并计算 Hash 与编码结果。',
-  request: {
-    body: {
-      required: true,
-      content: {
-        'application/json': {
-          schema: z.object({
-            content: z.string().min(1).openapi({ description: '待处理内容' }),
-          }),
-        },
-      },
-    },
-  },
-  responses: {
-    200: successResponse(HashSchema, 'Hash 与编码转换结果'),
-    400: errorResponse('参数校验失败'),
-  },
 })
 
 const QrQuerySchema = z.object({
@@ -183,7 +56,7 @@ const QrDataSchema = z.object({
 
 const qrRoute = createRoute({
   method: 'get',
-  path: '/tool/qrcode',
+  path: '/qrcode',
   summary: '二维码生成',
   description: '将文本生成二维码。通过 Accept 请求头选择 JSON、纯文本、Markdown 或 GIF 图片。',
   request: { query: QrQuerySchema },
@@ -224,7 +97,7 @@ const IpInfoSchema = z.object({
 
 const ipRoute = createRoute({
   method: 'get',
-  path: '/tool/ip',
+  path: '/ip',
   summary: 'IP 查询',
   description: '查询指定 IP 或当前请求来源 IP 的地理与网络信息。',
   request: {
@@ -302,16 +175,6 @@ async function fetchIpInfo(ip: string) {
 }
 
 export const toolsRouter = new OpenAPIHono<V3Env>()
-
-toolsRouter.openapi(hashGetRoute, async (c) => {
-  const { content } = c.req.valid('query')
-  return respondJson(c, hashContent(content), hashViews)
-})
-
-toolsRouter.openapi(hashPostRoute, async (c) => {
-  const { content } = c.req.valid('json')
-  return respondJson(c, hashContent(content), hashViews)
-})
 
 toolsRouter.openapi(qrRoute, async (c) => {
   const { text, size, level, type } = c.req.valid('query')

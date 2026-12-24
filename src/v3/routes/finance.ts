@@ -45,7 +45,7 @@ const errorResponse = (description: string) => ({
 
 const route = createRoute({
   method: 'get',
-  path: '/finance/exchange-rate',
+  path: '/exchange-rate',
   summary: '汇率查询',
   description: '获取以指定货币为基准的实时汇率列表。',
   request: {
@@ -184,7 +184,7 @@ const GoldPriceSchema = z.object({
 
 const fuelRoute = createRoute({
   method: 'get',
-  path: '/finance/fuel-price',
+  path: '/fuel-price',
   summary: '今日油价',
   description: '获取指定地区今日油价及下次调价预测。',
   request: {
@@ -201,7 +201,7 @@ const fuelRoute = createRoute({
 
 const goldPriceRoute = createRoute({
   method: 'get',
-  path: '/finance/gold-price',
+  path: '/gold-price',
   summary: '今日金价',
   description: '获取贵金属实时行情、各大金店金价、银行金条金价及黄金回收价格。',
   request: { query: CacheQuerySchema },
