@@ -107,7 +107,12 @@ async function fetchGoldPrice() {
   const fetchHtml = async () => {
     const response = await fetchWithTimeout('http://www.huangjinjiage.cn/jinrijinjia.html')
     if (!response.ok) throw new HTTPException(502, { message: `上游服务返回异常（${response.status}）` })
-    const html = new TextDecoder('gb2312').decode(await response.arrayBuffer())
+    const charset =
+      /charset=([^;]+)/i
+        .exec(response.headers.get('content-type') ?? '')?.[1]
+        ?.trim()
+        .replace(/['"]/g, '') ?? 'utf-8'
+    const html = new TextDecoder(charset).decode(await response.arrayBuffer())
     const $ = load(html)
     const cleanText = (text: string) => text.replace(/\s+/g, ' ').trim().replace(' 元/克', '元/克')
 

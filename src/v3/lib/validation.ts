@@ -24,8 +24,6 @@ const PARAM_EXAMPLES: Record<string, string> = {
   all: 'true',
   clean: 'true',
   id: '1',
-  type: 'hot',
-  period: 'week',
   days: '7',
   size: '40',
   level: 'M',
@@ -43,8 +41,6 @@ const PARAM_EXAMPLES: Record<string, string> = {
 
 const ROUTE_PARAM_EXAMPLES: Record<string, Record<string, string>> = {
   '/v3/lyric': { query: '晴天' },
-  '/v3/douban': { type: 'movie' },
-  '/v3/hacker-news': { type: 'top' },
   '/v3/qrcode': { size: '256' },
 }
 

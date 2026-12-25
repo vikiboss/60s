@@ -1,14 +1,15 @@
 import { HTTPException } from 'hono/http-exception'
 
-export function pickById<T>(items: T[], id: number | undefined, label: string): { id: number; item: T } {
+export function pickById<T>(items: T[], id: string | undefined, label: string): { id: string; item: T } {
   if (id === undefined) {
-    const randomId = Math.floor(Math.random() * items.length)
-    return { id: randomId, item: items[randomId] }
+    const randomIndex = Math.floor(Math.random() * items.length)
+    return { id: String(randomIndex), item: items[randomIndex] }
   }
 
-  if (id >= items.length) {
+  const index = Number(id)
+  if (!Number.isInteger(index) || index < 0 || index >= items.length) {
     throw new HTTPException(404, { message: `未找到 ID 为 ${id} 的${label}` })
   }
 
-  return { id, item: items[id] }
+  return { id: String(index), item: items[index] }
 }

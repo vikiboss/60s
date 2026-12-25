@@ -18,7 +18,7 @@ export const openApiConfig = {
 - 必填参数必须显式传入，不预设默认值（例如 location 不默认北京）。
 - 实体标识使用 id；领域专用标识使用语义化名称，如 url、domain、ip、qq、event、base。
 - 文本内容输入使用 text，例如 /v3/fanyi?text=hello、/v3/qrcode?text=hello。
-- 列表/榜单变体统一使用 type，时间周期使用 period，日期使用 date，返回条数使用 limit。
+- 榜单/分类变体使用独立子路径，例如 /v3/it-rank/day、/v3/baidu/tv、/v3/douban/movie、/v3/hacker-news/top；日期使用 date，返回条数使用 limit。
 - 布尔开关注明语义即可：all、clean、forceUpdate。`,
   },
   servers: [{ url: '/v3' }],

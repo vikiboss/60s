@@ -25,13 +25,11 @@ import { registerIpRoute } from './routes/ip.ts'
 import { registerItNewsRoute } from './routes/it-news.ts'
 import { registerItRankRoute } from './routes/it-rank.ts'
 import { registerKfcRoute } from './routes/kfc.ts'
-import { registerKuanRoute } from './routes/kuan.ts'
 import { registerLuckRoute } from './routes/luck.ts'
 import { registerLyricRoute } from './routes/lyric.ts'
 import { registerOgRoute } from './routes/og.ts'
 import { registerOlympicsEventsRoute } from './routes/olympics-events.ts'
-import { registerOlympicsMedalsRoute } from './routes/olympics-medals.ts'
-import { registerQqProfileRoute } from './routes/qq-profile.ts'
+import { registerOlympicsRoute } from './routes/olympics.ts'
 import { registerQrcodeRoute } from './routes/qrcode.ts'
 import { registerQuarkRoute } from './routes/quark.ts'
 import { registerTiebaRoute } from './routes/tieba.ts'
@@ -74,13 +72,11 @@ const routeRegistrars = [
   registerItNewsRoute,
   registerItRankRoute,
   registerKfcRoute,
-  registerKuanRoute,
   registerLuckRoute,
   registerLyricRoute,
   registerOgRoute,
   registerOlympicsEventsRoute,
-  registerOlympicsMedalsRoute,
-  registerQqProfileRoute,
+  registerOlympicsRoute,
   registerQrcodeRoute,
   registerQuarkRoute,
   registerTiebaRoute,

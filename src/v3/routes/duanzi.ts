@@ -7,7 +7,11 @@ import { TextItemSchema } from '../schemas/common.ts'
 import { getDuanzi } from '../services/duanzi.ts'
 
 const IdQuerySchema = z.object({
-  id: z.coerce.number().int().min(0).optional().openapi({ description: '条目 ID，不传则随机返回' }),
+  id: z
+    .string()
+    .regex(/^(0|[1-9]\d*)$/, '条目 ID 需为非负整数')
+    .optional()
+    .openapi({ description: '条目 ID，不传则随机返回' }),
 })
 
 const route = createRoute({

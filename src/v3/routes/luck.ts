@@ -13,7 +13,11 @@ const route = createRoute({
   summary: '今日运势',
   request: {
     query: z.object({
-      id: z.coerce.number().int().min(0).optional().openapi({ description: '条目 ID，不传则随机返回' }),
+      id: z
+        .string()
+        .regex(/^(0|[1-9]\d*)$/, '条目 ID 需为非负整数')
+        .optional()
+        .openapi({ description: '条目 ID，不传则随机返回' }),
     }),
   },
   responses: {

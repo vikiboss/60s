@@ -15,7 +15,11 @@ const route = createRoute({
   request: {
     query: z.object({
       name: z.string().trim().optional().openapi({ description: '替换文案中的 [name]，默认“主人”' }),
-      id: z.coerce.number().int().min(0).optional().openapi({ description: '条目 ID，不传则随机' }),
+      id: z
+        .string()
+        .regex(/^(0|[1-9]\d*)$/, '条目 ID 需为非负整数')
+        .optional()
+        .openapi({ description: '条目 ID，不传则随机' }),
     }),
   },
   responses: {

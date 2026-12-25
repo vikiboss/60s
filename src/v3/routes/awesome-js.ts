@@ -12,7 +12,11 @@ const route = createRoute({
   summary: 'JavaScript 面试题',
   request: {
     query: z.object({
-      id: z.coerce.number().int().positive().optional().openapi({ description: '题目 ID，不传则随机返回' }),
+      id: z
+        .string()
+        .regex(/^[1-9]\d*$/, '题目 ID 需为正整数')
+        .optional()
+        .openapi({ description: '题目 ID，不传则随机返回' }),
     }),
   },
   responses: {

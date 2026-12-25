@@ -24,7 +24,7 @@ async function fetchKfcList() {
   throw new HTTPException(502, { message: '获取疯狂星期四文案失败' })
 }
 
-export async function getKfc(id?: number) {
+export async function getKfc(id?: string) {
   const list = await withCache('fun:kfc', 24 * 60 * 60 * 1000, fetchKfcList)
   const picked = pickById(list, id, '疯狂星期四文案')
   return { id: picked.id, text: picked.item }

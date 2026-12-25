@@ -5,6 +5,7 @@ import { fetchJson } from '../lib/fetch.ts'
 import { HOT_CACHE_TTL } from '../lib/hot.ts'
 
 export const BiliItemSchema = z.object({
+  id: z.string(),
   title: z.string(),
   url: z.string(),
 })
@@ -13,6 +14,7 @@ function mapItems(list: any[]) {
   return list.map((item) => {
     const keyword = String(item.keyword || item.show_name || '')
     return {
+      id: String(item.hot_id ?? ''),
       title: keyword,
       url: keyword ? `https://search.bilibili.com/all?keyword=${encodeURIComponent(keyword)}` : '',
     }

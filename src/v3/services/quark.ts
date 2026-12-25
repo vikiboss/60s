@@ -9,40 +9,30 @@ export const QuarkItemSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
-  content: z.string(),
-  source: z.string(),
   cover: z.string(),
-  images: z.array(
-    z.object({
-      url: z.string(),
-      width: z.number(),
-      height: z.number(),
-      type: z.string(),
-      description: z.string(),
-    }),
-  ),
-  category: z.array(z.string()),
-  tags: z.array(z.string()),
-  likeCount: z.number().int(),
-  shareCount: z.number().int(),
-  commentCount: z.number().int(),
   published: z.string(),
   publishedAt: z.number().int(),
   url: z.string(),
 })
 
-function cleanHtml(html: string): string {
-  if (!html) return ''
-  return html
-    .replace(/<!--\{(img|video):\d+\}-->/g, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, ' ')
-    .trim()
+function normalizeImageUrl(value: unknown): string {
+  const url = String(value ?? '').trim()
+  if (!url) return ''
+  if (url.startsWith('//')) return `https:${url}`
+  if (url.startsWith('http://')) return `https://${url.slice('http://'.length)}`
+  return url.startsWith('https://') ? url : ''
+}
+
+function pickCover(article: any): string {
+  const candidates = [
+    ...(Array.isArray(article.thumbnails) ? article.thumbnails : []),
+    ...(Array.isArray(article.images) ? article.images : []),
+  ]
+  for (const image of candidates) {
+    const url = normalizeImageUrl(image?.url)
+    if (url) return url
+  }
+  return ''
 }
 
 async function fetchQuark() {
@@ -57,21 +47,7 @@ async function fetchQuark() {
     description: String(article.summary ?? '')
       .replace(/[，；,;。]?(查看)?((更多)|(详情))(>>)?/, '。')
       .replace(/>>/, '。'),
-    content: cleanHtml(article.content || ''),
-    source: String(article.source_name ?? ''),
-    cover: String(article.thumbnails?.[0]?.url || article.images?.[0]?.url || ''),
-    images: ((article.images ?? []) as any[]).map((img) => ({
-      url: String(img.url ?? ''),
-      width: Number(img.width ?? 0) || 0,
-      height: Number(img.height ?? 0) || 0,
-      type: String(img.type || 'jpg'),
-      description: String(img.description ?? ''),
-    })),
-    category: Array.isArray(article.category) ? article.category : [],
-    tags: Array.isArray(article.tags) ? article.tags : [],
-    likeCount: Number(article.article_like_cnt ?? 0) || 0,
-    shareCount: Number(article.share_cnt ?? 0) || 0,
-    commentCount: Number(article.cmt_cnt ?? 0) || 0,
+    cover: pickCover(article),
     published: article.publish_time ? dayjs(article.publish_time).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
     publishedAt: Number(article.publish_time ?? 0) || 0,
     url: `https://123.quark.cn/detail?item_id=${article.id}`,

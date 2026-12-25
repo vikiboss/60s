@@ -3,64 +3,61 @@ import { HTTPException } from 'hono/http-exception'
 
 import { fetchJson, USER_AGENT } from '../lib/fetch.ts'
 
-const LyricLineSchema = z.object({
-  ms: z.number().int(),
-  time: z.string(),
-  label: z.string(),
-  lyric: z.string(),
+export const LyricLineSchema = z.object({
+  ms: z.number().int().openapi({ description: '歌词开始时间，毫秒' }),
+  text: z.string().openapi({ description: '歌词文本' }),
 })
 
 export const LyricSchema = z.object({
+  id: z.string().openapi({ description: 'QQ 音乐歌曲 MID' }),
   title: z.string(),
   artists: z.array(z.string()),
   album: z.string(),
-  offset: z.number().int(),
   lyrics: z.array(LyricLineSchema),
-  formatted: z.string(),
-  rawLyric: z.string(),
 })
 
-const LYRIC_CHINESE_KEYWORDS = new Set([
-  '词',
-  '曲',
-  '编曲',
+const CHINESE_CREDIT_KEYWORDS = [
   '作词',
   '作曲',
+  '词曲',
+  '填词',
+  '谱曲',
+  '编曲',
+  '原词曲',
+  '原词',
+  '原曲',
+  '改编曲',
   '演唱',
+  '原唱',
+  '翻唱',
+  '合唱',
+  '伴唱',
+  '主唱',
   '歌手',
   '艺人',
-  '专辑',
-  '制作人',
-  '制作',
-  '监制',
-  '监棚',
-  '混音',
-  '混音师',
   '和声',
+  '合音',
   '和音',
   '合声',
   '配唱',
-  '和声配唱',
-  '合声编写',
   '人声',
-  '主唱',
-  '合唱',
-  '伴唱',
+  '童声',
+  '声乐',
+  '器乐',
+  '伴奏',
   '吉他',
-  '低音吉他',
-  '电吉他',
-  '木吉他',
-  '民谣吉他',
-  '古典吉他',
-  '键盘',
-  '键盘乐器',
+  '箱琴',
   '贝斯',
   '贝司',
-  '鼓',
+  '键盘',
+  '钢琴',
+  '合成器',
+  '鼓手',
   '架子鼓',
   '打击乐',
   '弦乐',
   '管弦乐',
+  '管乐',
   '提琴',
   '小提琴',
   '中提琴',
@@ -71,17 +68,13 @@ const LYRIC_CHINESE_KEYWORDS = new Set([
   '短笛',
   '哨笛',
   '竖笛',
-  '箫',
   '笛子',
-  '埙',
   '葫芦丝',
   '唢呐',
   '小号',
   '大号',
   '圆号',
   '长号',
-  '钢琴',
-  '三角钢琴',
   '口琴',
   '手风琴',
   '口哨',
@@ -90,100 +83,131 @@ const LYRIC_CHINESE_KEYWORDS = new Set([
   '古筝',
   '古琴',
   '扬琴',
-  '琴',
-  '筝',
   '箜篌',
   '马林巴',
   '出品',
   '发行',
   '录音',
-  '录音师',
-  '录音室',
-  '录音棚',
-  '录音工程师',
-  '混音工程师',
-  '混音录音室',
+  '混音',
+  '缩混',
   '母带',
-  '母带工程师',
-  '母带后期',
-  '母带后期处理工程师',
-  '制作协力',
-  '版权声明',
-  '后期',
-  '后期制作',
+  '制作',
+  '监制',
+  '总监制',
   '统筹',
-  '项目统筹',
   '企划',
   '策划',
   '宣传',
   '推广',
-  '特别鸣谢',
   '鸣谢',
-  '感谢',
   '致谢',
-  'OP',
-  'SP',
-])
+  '感谢',
+  '版权',
+  '著作权',
+  '后期',
+  '设计',
+  '导演',
+  '摄影',
+  '剪辑',
+  '造型',
+  '妆发',
+  '文案',
+  '翻译',
+  '校对',
+  '演奏',
+  '乐手',
+  '团队',
+  '声明',
+  '音乐',
+  '音效',
+  '音频',
+  '采样',
+  '编程',
+  '录制于',
+  '录于',
+  '制作于',
+  '发行于',
+]
 
-const LYRIC_PATTERNS = {
-  chineseLabel: /^[\u4e00-\u9fa5/]{1,10}[：:\s]/,
-  colonSeparator: /[：:]/,
-  englishLabel:
-    /^(Written|Composed|Lyrics|Music|Arranged|Arrangement|Producer|Co-Producer|Executive Producer|Artist|Album|Lyricist|Composer|Vocal|Vocals|Bvox|Backing Vocals|Chorus|Choir|Guitar|E\.Guitar|A\.Guitar|Classical Guitar|Bass|Drums|Keyboards|Piano|Grand Piano|Whistle|Harmonica|Accordion|Strings|Violin|Viola|Cello|Double Bass|Brass|Saxophone|Trumpet|Trombone|Flute|Piccolo|Clarinet|Oboe|Bassoon|Engineer|Sound Engineer|Studio|Recording Studio|Assistant|Mastering|Recording|Mixing|Mix|Rhodes|Mellotron|Synthesizer|Synth|Production|Executive|Director|Sound|Background|Percussion|Programming|Coordinator|Organizer|Thanks|Special Thanks|Acknowledgment|OP|SP|Label|Publisher|Release|Distributor)(?:\s+by)?[：:\s/]/i,
-  instrumentAbbrev:
-    /^[A-Z][\w.]*\s*(Guitar|Guita|Bass|Drums|Piano|Keyboard|Vocal|Vocals|Bvox|Violin|Viola|Cello|Trumpet|Trombone|Sax|Saxophone|Flute|Synth|Synthesizer|Percussion|Strings|Harmonic|Choir)[：:\s]/i,
-  copyright:
-    /^(版权|著作权|Copyright|未经著作权人|任何人不得|不得|翻唱|翻录|盗版|侵权|授权|许可|All Rights|Rights Reserved|Reserved|\(C\)|\(P\)|©|℗)/i,
-  byClause: /\s+by[：:\s]/i,
-  formatTag:
-    /^(op|ed|cv|ft|feat|featuring|feat\.|sp|vs|vs\.|remix|mix|ver|version|live|acoustic|instrumental|demo|original|cover)[：:\s.]/i,
-  sourceInfo: /^(出自|来自|选自|收录于|特别鸣谢|鸣谢|感谢|致谢|from|source|thanks|special thanks)[：:\s]/i,
-  timeLocationInfo: /^(录制于|录于|制作于|发行于|recorded|produced|released|at|in|on)[：:\s]/i,
-  urlOrEmail: /(https?:\/\/|www\.|\.com|\.cn|\.net|\.org|@[\w.]+[\s(]|Studio\(|工作室\()/i,
-  yearInfo: /^\d{4}年?[\s\u4e00-\u9fa5]*$/,
-  parentheses: /^[(（].*[)）]$/,
-  separatorLine: /^[-=*_~]{3,}$/,
+const CHINESE_SINGLE_ROLES = new Set(['词', '曲', '鼓', '琴', '筝', '箫'])
+const CHINESE_ACRONYM_ROLE = /\b(?:OP|SP|MV|A&R)\b/i
+
+const ENGLISH_CREDIT_ROLE =
+  /\b(?:lyrics?|lyricist|written|composed|composer|arranged?|arrangement|arranger|producer|produced|co-producer|executive producer|mixing|mixed|mix|remix(?:ed|er)?|mastering|mastered|recording|recorded|engineer(?:ed|ing)?|vocals?|bvox|backing vocals?|background vocals?|chorus|choir|guitars?|bass(?:es)?|drums?|keyboards?|pianos?|pads?|rhodes|mellotron|synthesizers?|synths?|programming|programmed|percussion|strings?|brass|horns?|saxophone|trumpet|trombone|flute|piccolo|clarinet|oboe|bassoon|whistle|harmonica|accordion|violin|viola|cello|double bass|studio|assistant|coordinator|organizer|production|publisher|label|release|distributor|thanks|acknowledg(?:e)?ment|director|design(?:er)?|photography|photographer|styling|stylist|makeup|hair|manager|management|instrumentation|instrument|editor|editing|supervisor|creative|booking|legal|publishing|admin|a&r|op|sp|mv)\b/i
+
+const ENGLISH_EXACT_CREDIT_LABELS = /^(?:music|sound|art|video|album|artist)$/i
+const ENGLISH_CREDIT_ABBREV = /^(?:AG|EG|BG|BV|PGM)\s*[：:]/i
+const RECORDING_LOCATION_LINE = /^(?:recorded|mixed|mastered|engineered)\s+at\s+/i
+const INSTRUMENTAL_NOTICE = /^(?:此歌曲|该歌曲|本歌曲)(?:为|是)?(?:纯音乐|没有填词|暂无歌词)/
+const SEPARATOR_LINE = /^[-=*_~]{3,}$/
+const STANDALONE_URL = /^(?:https?:\/\/|www\.)\S+$/i
+const STANDALONE_EMAIL = /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i
+
+function unwrapParentheses(text: string): string {
+  const pairs: Array<[string, string]> = [
+    ['(', ')'],
+    ['（', '）'],
+  ]
+  for (const [open, close] of pairs) {
+    if (text.startsWith(open) && text.endsWith(close)) return text.slice(1, -1).trim()
+  }
+  return text
 }
 
-function isInfoLine(text: string): boolean {
-  const trimmed = text.trim()
-  if (!trimmed) return false
+function splitCreditLabel(text: string): string | undefined {
+  const colonIndex = text.search(/[：:]/)
+  if (colonIndex > 0) return text.slice(0, colonIndex).trim()
 
-  if (LYRIC_PATTERNS.chineseLabel.test(trimmed) && LYRIC_PATTERNS.colonSeparator.test(trimmed)) {
-    const beforeColon = trimmed.split(LYRIC_PATTERNS.colonSeparator)[0]
-    for (const keyword of LYRIC_CHINESE_KEYWORDS) {
-      if (beforeColon.includes(keyword)) return true
-    }
-  }
+  const dashMatch = /^(.+?)\s+[-–—]\s+/.exec(text)
+  return dashMatch?.[1]?.trim()
+}
 
+function isCopyrightLine(text: string): boolean {
+  const candidate = unwrapParentheses(text)
   return (
-    LYRIC_PATTERNS.englishLabel.test(trimmed) ||
-    LYRIC_PATTERNS.instrumentAbbrev.test(trimmed) ||
-    LYRIC_PATTERNS.copyright.test(trimmed) ||
-    LYRIC_PATTERNS.byClause.test(trimmed) ||
-    LYRIC_PATTERNS.formatTag.test(trimmed) ||
-    LYRIC_PATTERNS.sourceInfo.test(trimmed) ||
-    LYRIC_PATTERNS.timeLocationInfo.test(trimmed) ||
-    LYRIC_PATTERNS.urlOrEmail.test(trimmed) ||
-    LYRIC_PATTERNS.yearInfo.test(trimmed) ||
-    LYRIC_PATTERNS.parentheses.test(trimmed) ||
-    LYRIC_PATTERNS.separatorLine.test(trimmed)
+    /^(?:©|℗|\(C\)|\(P\)|Copyright\b|All\s+Rights?\s+Reserved)/i.test(candidate) ||
+    /^(?:版权声明|著作权声明|All\s+Rights?\s+Reserved)/i.test(candidate) ||
+    /^(?:版权|著作权)(?:声明|所有|管理|方)?[：:\s]/i.test(candidate) ||
+    /未经.*(?:许可|授权).*(?:不得|禁止|翻唱|翻录|使用|传播)/.test(candidate) ||
+    /(?:不得|禁止).*(?:翻唱|翻录|复制|盗版|侵权|传播)/.test(candidate) ||
+    /(?:著作权|版权).*(?:所有|声明|保留)/.test(candidate) ||
+    /All\s+Rights?\s+Reserved/i.test(candidate)
   )
 }
 
-function formatLyricTime(ms: number, withCentiseconds = false): string {
-  const minutes = Math.floor(ms / 60000)
-  const seconds = Math.floor((ms % 60000) / 1000)
-  const centiseconds = Math.floor((ms % 1000) / 10)
-  if (withCentiseconds) {
-    return `[${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${centiseconds.toString().padStart(2, '0')}]`
-  }
-  return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+function isChineseCreditLine(text: string): boolean {
+  const label = splitCreditLabel(text)
+  if (!label || label.length > 24) return false
+  if (!/^[\u4e00-\u9fa5A-Za-z0-9&/（）()·.\s-]+$/.test(label)) return false
+  if (CHINESE_SINGLE_ROLES.has(label) || CHINESE_ACRONYM_ROLE.test(label)) return true
+  return CHINESE_CREDIT_KEYWORDS.some((keyword) => label.includes(keyword))
 }
 
-function parseLyric(raw: string, clean: boolean) {
-  const timeRegex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/g
-  const result: Array<{ ms: number; time: string; label: string; lyric: string }> = []
+function isEnglishCreditLine(text: string): boolean {
+  const label = splitCreditLabel(text)
+  if (!label || label.length > 60 || label.split(/\s+/).length > 8) return false
+  if (!/[A-Za-z]/.test(label)) return false
+  return ENGLISH_EXACT_CREDIT_LABELS.test(label) || ENGLISH_CREDIT_ROLE.test(label)
+}
+
+export function isInfoLine(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed) return false
+  if (SEPARATOR_LINE.test(trimmed)) return true
+  if (isCopyrightLine(trimmed)) return true
+  if (INSTRUMENTAL_NOTICE.test(trimmed)) return true
+  if (STANDALONE_URL.test(trimmed) || STANDALONE_EMAIL.test(trimmed)) return true
+  if (RECORDING_LOCATION_LINE.test(trimmed)) return true
+
+  const candidate = unwrapParentheses(trimmed)
+  if (isChineseCreditLine(candidate)) return true
+  if (isEnglishCreditLine(candidate)) return true
+  return ENGLISH_CREDIT_ABBREV.test(candidate)
+}
+
+export function parseLyric(raw: string, clean: boolean, title = '') {
+  const timeRegex = /\[(\d{2}):(\d{2})(?:[.:](\d{2,3}))?\]/g
+  const result: Array<z.infer<typeof LyricLineSchema>> = []
 
   for (const line of raw.split('\n')) {
     if (/^\[[a-z]+:/i.test(line)) continue
@@ -192,38 +216,30 @@ function parseLyric(raw: string, clean: boolean) {
     if (!matches.length) continue
 
     const text = line.replace(timeRegex, '').trim()
-    if (clean && text && isInfoLine(text)) continue
+    if (!text || (clean && isInfoLine(text))) continue
 
     for (const match of matches) {
       const minutes = Number.parseInt(match[1], 10)
       const seconds = Number.parseInt(match[2], 10)
       const milliseconds = match[3] ? Number.parseInt(match[3].padEnd(3, '0'), 10) : 0
-      const ms = minutes * 60 * 1000 + seconds * 1000 + milliseconds
       result.push({
-        ms,
-        time: formatLyricTime(ms),
-        label: formatLyricTime(ms, true),
-        lyric: text,
+        ms: minutes * 60 * 1000 + seconds * 1000 + milliseconds,
+        text,
       })
     }
   }
 
-  const list = result.toSorted((a, b) => a.ms - b.ms)
-  if (list[0]?.lyric?.includes(' - ')) list.shift()
-  return list
-}
-
-function cleanLyric(raw: string, clean: boolean): string {
-  return raw
-    .split('\n')
-    .reduce<string[]>((result, line) => {
-      if (/^\[[a-z]+:/i.test(line)) return result
-      const text = line.replace(/\[\d{2}:\d{2}(?:[.:]\d{2,3})?\]/g, '').trim()
-      if (!text || (clean && isInfoLine(text))) return result
-      result.push(text)
-      return result
-    }, [])
-    .join('\n')
+  const lyrics = result.toSorted((a, b) => a.ms - b.ms)
+  if (clean && title && lyrics[0]) {
+    const [lineTitle, ...rest] = lyrics[0].text.split(/\s+[-–—]\s+/)
+    const normalizeTitle = (value: string) =>
+      value
+        .replace(/[（(].*?[)）]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    if (rest.length && normalizeTitle(lineTitle) === normalizeTitle(title)) lyrics.shift()
+  }
+  return lyrics
 }
 
 async function searchSong(query: string): Promise<{ mid: string; name: string; singer: string } | null> {
@@ -280,17 +296,19 @@ export async function getLyric(query: string, clean: boolean) {
   if (!rawLyric) throw new HTTPException(404, { message: '未找到歌曲或歌词' })
 
   const meta = (tag: string) => rawLyric.match(new RegExp(`\\[${tag}:([^\\]]*)\\]`, 'i'))?.[1]?.trim() || ''
+  const title = meta('ti') || song.name
+  const artists = (meta('ar') || song.singer)
+    .split(/[/、&]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+  const album = meta('al')
+  const lyrics = parseLyric(rawLyric, clean, title)
 
   return {
-    title: meta('ti') || song.name,
-    artists: (meta('ar') || song.singer)
-      .split(/[/、&]/)
-      .map((item) => item.trim())
-      .filter(Boolean),
-    album: meta('al'),
-    offset: Number.parseInt(rawLyric.match(/\[offset:(-?\d+)\]/)?.[1] || '0', 10),
-    lyrics: parseLyric(rawLyric, clean),
-    formatted: cleanLyric(rawLyric, clean),
-    rawLyric,
+    id: song.mid,
+    title,
+    artists,
+    album,
+    lyrics,
   }
 }

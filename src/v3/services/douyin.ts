@@ -6,7 +6,7 @@ import { formatTimestamp, HOT_CACHE_TTL } from '../lib/hot.ts'
 import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
 
 export const DouyinItemSchema = z.object({
-  rank: z.number().int(),
+  id: z.string(),
   title: z.string(),
   hotValue: z.number(),
   cover: z.string(),
@@ -27,11 +27,11 @@ async function fetchDouyin() {
       : ''
   const activeAt = active ? dayjs(active).valueOf() : 0
 
-  return list.map((item, index) => {
+  return list.map((item) => {
     const eventAt = item.event_time ? item.event_time * 1000 : 0
 
     return {
-      rank: index + 1,
+      id: String(item.sentence_id ?? ''),
       title: item.word ?? '',
       hotValue: item.hot_value ?? 0,
       cover: item.word_cover?.url_list?.[0] ?? '',

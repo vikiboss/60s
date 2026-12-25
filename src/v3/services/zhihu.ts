@@ -5,7 +5,7 @@ import { fetchJson } from '../lib/fetch.ts'
 import { formatTimestamp, HOT_CACHE_TTL } from '../lib/hot.ts'
 
 export const ZhihuItemSchema = z.object({
-  rank: z.number().int(),
+  id: z.string(),
   title: z.string(),
   description: z.string(),
   cover: z.string(),
@@ -22,12 +22,13 @@ async function fetchZhihu() {
   const body = await fetchJson<any>('https://api.zhihu.com/topstory/hot-lists/total?limit=30')
   const list: any[] = body?.data ?? []
 
-  return list.map((item, index) => {
+  return list.map((item) => {
     const target = item.target ?? {}
+    const targetUrl = String(target.url ?? '')
     const createdAt = target.created ? target.created * 1000 : 0
 
     return {
-      rank: index + 1,
+      id: targetUrl.match(/\/(\d+)(?:\?.*)?$/)?.[1] ?? '', // target.id 数字精度不足，从 URL 取完整 ID
       title: target.title ?? '',
       description: target.excerpt ?? '',
       cover: item.children?.[0]?.thumbnail ?? '',
@@ -37,9 +38,7 @@ async function fetchZhihu() {
       commentCount: target.comment_count ?? 0,
       created: formatTimestamp(createdAt),
       createdAt,
-      url: String(target.url ?? '')
-        .replace('api.', 'www.')
-        .replace('questions', 'question'),
+      url: targetUrl.replace('api.', 'www.').replace('questions', 'question'),
     }
   })
 }

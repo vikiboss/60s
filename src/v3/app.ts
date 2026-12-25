@@ -69,7 +69,23 @@ export function createV3App() {
   const versionInfo = buildVersionInfo('v3', endpoints, { openapi: '/v3/openapi.json' })
 
   app.get('/', (c) => c.json(versionInfo))
-  app.all('*', (c) => c.json(buildErrorBody({ code: 'NOT_FOUND', message: '接口不存在' }), 404))
+  app.all('*', (c) => {
+    const pathname = new URL(c.req.url).pathname
+    const basePath = pathname.replace(/^\/v3/, '').replace(/\/+$/, '')
+    const children = basePath
+      ? Object.keys(openApiDocument.paths)
+          .filter((path) => path.startsWith(`${basePath}/`))
+          .map((path) => `/v3${path}`)
+      : []
+
+    return c.json(
+      buildErrorBody({
+        code: 'NOT_FOUND',
+        message: children.length ? `接口不存在，请使用子接口：${children.join('、')}` : '接口不存在',
+      }),
+      404,
+    )
+  })
 
   app.onError(handleV3Error())
 

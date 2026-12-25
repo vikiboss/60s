@@ -1,49 +1,47 @@
-import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi'
+import { type OpenAPIHono } from '@hono/zod-openapi'
 
 import type { V3Env } from '../env.ts'
+import { createHotRoute } from '../lib/hot-route.ts'
 import { respondJson } from '../lib/respond.ts'
-import { errorResponse, successResponse } from '../lib/openapi.ts'
-import { HotQuerySchema } from '../schemas/common.ts'
 import {
-  DoubanCategorySchema,
+  type DoubanCategory,
   DoubanWeeklyItemSchema,
   getDoubanWeekly,
   getDoubanWeeklyTitle,
 } from '../services/douban.ts'
 
-const DoubanQuerySchema = HotQuerySchema.extend({
-  type: DoubanCategorySchema.default('movie').openapi({
-    description: '榜单类型：movie 电影（默认），tv 国内剧集，tv_global 全球剧集，show 国内综艺，show_global 全球综艺',
-  }),
-})
+const boards: Array<{ category: DoubanCategory; path: string }> = [
+  { category: 'movie', path: '/douban/movie' },
+  { category: 'tv', path: '/douban/tv' },
+  { category: 'tv_global', path: '/douban/tv-global' },
+  { category: 'show', path: '/douban/show' },
+  { category: 'show_global', path: '/douban/show-global' },
+]
 
-const route = createRoute({
-  method: 'get',
-  path: '/douban',
-  tags: ['热搜榜单'],
-  summary: '豆瓣一周口碑榜',
-  description: '获取豆瓣一周口碑电影、剧集或综艺榜单。',
-  request: { query: DoubanQuerySchema },
-  responses: {
-    200: successResponse(z.array(DoubanWeeklyItemSchema), '豆瓣一周口碑榜'),
-    502: errorResponse('上游服务请求失败'),
-  },
+const routes = boards.map((item) => {
+  const title = getDoubanWeeklyTitle(item.category)
+  return {
+    ...item,
+    title,
+    route: createHotRoute(item.path, `豆瓣${title}`, `获取豆瓣${title}。`, DoubanWeeklyItemSchema, `豆瓣${title}列表`),
+  }
 })
 
 export function registerDoubanRoute(app: OpenAPIHono<V3Env>) {
-  app.openapi(route, async (c) => {
-    const { type, limit, forceUpdate } = c.req.valid('query')
-    const items = (await getDoubanWeekly(type, forceUpdate)).slice(0, limit)
-    const title = getDoubanWeeklyTitle(type)
+  for (const { category, title, route } of routes) {
+    app.openapi(route, async (c) => {
+      const { limit, forceUpdate } = c.req.valid('query')
+      const items = (await getDoubanWeekly(category, forceUpdate)).slice(0, limit)
 
-    return respondJson(c, items, {
-      text: (value) =>
-        `豆瓣${title}\n\n${value
-          .map((item, index) => {
-            const rating = item.rating ? `⭐${item.rating}` : '暂无评分'
-            return `${index + 1}. ${item.title} ${rating}\n   ${item.cardSubtitle}`
-          })
-          .join('\n')}\n\n数据来源：豆瓣`,
+      return respondJson(c, items, {
+        text: (value) =>
+          `豆瓣${title}\n\n${value
+            .map((item, index) => {
+              const rating = item.rating ? `⭐${item.rating}` : '暂无评分'
+              return `${index + 1}. ${item.title} ${rating}\n   ${item.cardSubtitle}`
+            })
+            .join('\n')}\n\n数据来源：豆瓣`,
+      })
     })
-  })
+  }
 }

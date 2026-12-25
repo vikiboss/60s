@@ -1,6 +1,9 @@
 import { z } from '@hono/zod-openapi'
 
-import { fetchJson, fetchText } from '../lib/fetch.ts'
+import { withCache } from '../lib/cache.ts'
+import { fetchJson } from '../lib/fetch.ts'
+
+const CACHE_TTL = 10 * 60 * 1000
 
 const IpInfoSchema = z.object({
   ip: z.string(),
@@ -24,6 +27,46 @@ export function getIpInfoSchema() {
   return IpInfoSchema
 }
 
+function isValidIpv4(ip: string) {
+  const parts = ip.split('.')
+  return parts.length === 4 && parts.every((part) => /^(0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255)
+}
+
+function isValidIpv6(ip: string) {
+  const value = ip.toLowerCase()
+  if (!value.includes(':')) return false
+
+  const sections = value.split('::')
+  if (sections.length > 2) return false
+
+  const groups = sections.flatMap((section) => (section ? section.split(':') : []))
+  let groupCount = 0
+
+  for (const [index, group] of groups.entries()) {
+    if (index === groups.length - 1 && group.includes('.')) {
+      if (!isValidIpv4(group)) return false
+      groupCount += 2
+    } else if (/^[0-9a-f]{1,4}$/.test(group)) {
+      groupCount += 1
+    } else {
+      return false
+    }
+  }
+
+  return sections.length === 2 ? groupCount < 8 : groupCount === 8
+}
+
+export function isValidIp(ip: string) {
+  const value = normalizeIp(ip)
+  return isValidIpv4(value) || isValidIpv6(value)
+}
+
+function normalizeIp(ip: string) {
+  const value = ip.trim()
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(value)
+  return mapped ? mapped[1] : value.toLowerCase()
+}
+
 function getClientIP(headers: Headers): string {
   const fields = ['cf-connecting-ip', 'x-forwarded-for', 'x-real-ip', 'x-client-ip', 'x-real-client-ip']
 
@@ -31,37 +74,35 @@ function getClientIP(headers: Headers): string {
     const value = headers.get(field)?.trim()
     if (!value) continue
 
-    const first = value.split(',')[0]?.trim()
-    if (first) return first
+    for (const part of value.split(',')) {
+      const ip = normalizeIp(part)
+      if (isValidIp(ip)) return ip
+    }
   }
 
   return ''
 }
 
 function isLocalIP(ip: string): boolean {
-  if (!ip) return false
-  if (ip === '::1' || ip === '127.0.0.1' || ip === 'localhost' || ip.startsWith('::ffff:127.')) return true
-  if (ip.startsWith('192.168.') || ip.startsWith('10.')) return true
+  const value = normalizeIp(ip)
 
-  if (ip.startsWith('172.')) {
-    const secondOctet = Number.parseInt(ip.split('.')[1] ?? '', 10)
-    return secondOctet >= 16 && secondOctet <= 31
+  if (isValidIpv4(value)) {
+    const [first, second] = value.split('.').map(Number)
+    return (
+      first === 0 ||
+      first === 10 ||
+      first === 127 ||
+      (first === 100 && second >= 64 && second <= 127) ||
+      (first === 169 && second === 254) ||
+      (first === 172 && second >= 16 && second <= 31) ||
+      (first === 192 && second === 168)
+    )
   }
 
-  return false
-}
-
-async function getPublicIP(): Promise<string> {
-  for (const service of ['https://api.ipify.org?format=text', 'https://ifconfig.me/ip', 'https://icanhazip.com']) {
-    try {
-      const ip = (await fetchText(service, {}, 1500)).trim()
-      if (ip && !isLocalIP(ip)) return ip
-    } catch {
-      // 尝试下一个服务
-    }
-  }
-
-  return ''
+  if (!isValidIpv6(value)) return false
+  return (
+    value === '::' || value === '::1' || value.startsWith('fc') || value.startsWith('fd') || /^fe[89ab]/.test(value)
+  )
 }
 
 async function fetchIpInfo(ip: string) {
@@ -87,13 +128,11 @@ async function fetchIpInfo(ip: string) {
   }
 }
 
-export async function getIpInfo(inputIp: string | undefined, headers: Headers) {
-  let ip = inputIp || getClientIP(headers)
+export async function getIpInfo(inputIp: string | undefined, headers: Headers, forceUpdate = false) {
+  const requestedIp = inputIp ? normalizeIp(inputIp) : ''
+  const clientIp = requestedIp || getClientIP(headers)
+  const targetIp = !requestedIp && (!clientIp || isLocalIP(clientIp)) ? '' : clientIp
+  const cacheKey = targetIp ? `ip:geoip:${targetIp}` : 'ip:geoip:self'
 
-  if (!inputIp && (!ip || isLocalIP(ip))) {
-    const publicIP = await getPublicIP()
-    if (publicIP) ip = publicIP
-  }
-
-  return fetchIpInfo(ip)
+  return withCache(cacheKey, CACHE_TTL, () => fetchIpInfo(targetIp), forceUpdate)
 }

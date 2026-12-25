@@ -13,8 +13,7 @@ const CATEGORY_CONFIG = {
   show_global: { collection: 'show_global_best_weekly', title: '一周口碑全球综艺榜' },
 } as const
 
-export const DoubanCategorySchema = z.enum(['movie', 'tv', 'tv_global', 'show', 'show_global'])
-export type DoubanCategory = z.infer<typeof DoubanCategorySchema>
+export type DoubanCategory = keyof typeof CATEGORY_CONFIG
 
 export const DoubanWeeklyItemSchema = z.object({
   id: z.string(),

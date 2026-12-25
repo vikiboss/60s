@@ -9,7 +9,7 @@ export const HACKER_LABELS = { top: '热门文章', new: '最新文章', best: '
 export type HackerNewsType = keyof typeof HACKER_LABELS
 
 export const HackerNewsItemSchema = z.object({
-  id: z.number().int(),
+  id: z.string(),
   title: z.string(),
   url: z.string(),
   hnUrl: z.string(),
@@ -32,7 +32,7 @@ async function fetchHackerNews(type: HackerNewsType, limit: number) {
       const hnUrl = `https://news.ycombinator.com/item?id=${story.id}`
       const createdAt = story.time ? story.time * 1000 : 0
       return {
-        id: story.id,
+        id: String(story.id ?? ''),
         title: story.title,
         url: story.url || hnUrl,
         hnUrl,

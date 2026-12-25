@@ -11,10 +11,6 @@ export function registerQuarkRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
     const { forceUpdate, limit } = c.req.valid('query')
     const items = (await getQuarkHot(forceUpdate)).slice(0, limit)
-    return respondJson(
-      c,
-      items,
-      hotViews('夸克热点', (item) => item.source),
-    )
+    return respondJson(c, items, hotViews('夸克热点'))
   })
 }

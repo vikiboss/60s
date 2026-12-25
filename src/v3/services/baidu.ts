@@ -4,9 +4,7 @@ import { withCache } from '../lib/cache.ts'
 import { fetchText } from '../lib/fetch.ts'
 import { HOT_CACHE_TTL } from '../lib/hot.ts'
 
-export const BaiduBoardSchema = z.enum(['hot', 'tv'])
-
-export type BaiduBoard = z.infer<typeof BaiduBoardSchema>
+export type BaiduBoard = 'hot' | 'tv'
 
 export const BaiduItemSchema = z
   .object({
@@ -17,14 +15,14 @@ export const BaiduItemSchema = z
   })
   .openapi('BaiduItem')
 
-async function fetchBaiduBoard(tab: 'realtime' | 'teleplay') {
+async function fetchBaiduPage(tab: 'realtime' | 'teleplay') {
   const html = await fetchText(`https://top.baidu.com/board?tab=${tab}`)
   const raw = html.match(/<!--s-data:(.*?)-->/s)?.[1] ?? '{}'
   return JSON.parse(raw.replace(/\\-/g, '-'))?.data?.cards?.[0]?.content ?? []
 }
 
-async function fetchBaiduHot(type: BaiduBoard) {
-  const data: any[] = await fetchBaiduBoard(type === 'hot' ? 'realtime' : 'teleplay')
+async function fetchBaiduItems(type: BaiduBoard) {
+  const data: any[] = await fetchBaiduPage(type === 'hot' ? 'realtime' : 'teleplay')
 
   if (type === 'tv') {
     return data.map((item) => {
@@ -53,6 +51,6 @@ async function fetchBaiduHot(type: BaiduBoard) {
     })
 }
 
-export function getBaiduHot(type: BaiduBoard, forceUpdate = false) {
-  return withCache(`hot:baidu:${type}`, HOT_CACHE_TTL, () => fetchBaiduHot(type), forceUpdate)
+export function getBaiduBoard(type: BaiduBoard, forceUpdate = false) {
+  return withCache(`hot:baidu:${type}`, HOT_CACHE_TTL, () => fetchBaiduItems(type), forceUpdate)
 }

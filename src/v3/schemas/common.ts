@@ -9,6 +9,6 @@ export const HotQuerySchema = CacheQuerySchema.extend({
 })
 
 export const TextItemSchema = z.object({
-  id: z.number().int(),
+  id: z.string(),
   text: z.string(),
 })

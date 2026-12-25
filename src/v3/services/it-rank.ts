@@ -6,19 +6,12 @@ import { fetchText } from '../lib/fetch.ts'
 
 const CACHE_TTL = 10 * 60 * 1000
 const IT_RANK_SELECTORS = { day: '#d-1', week: '#d-2', month: '#d-3' } as const
-const IT_RANK_LABELS = { day: '日榜', week: '周榜', month: '月榜' } as const
+export const IT_RANK_LABELS = { day: '日榜', week: '周榜', month: '月榜' } as const
 export type ITRankPeriod = keyof typeof IT_RANK_LABELS
 
 export const ITRankItemSchema = z.object({
-  rank: z.number().int(),
   title: z.string(),
   url: z.string(),
-})
-
-export const ITRankSchema = z.object({
-  period: z.enum(['day', 'week', 'month']),
-  label: z.string(),
-  items: z.array(ITRankItemSchema),
 })
 
 async function fetchITRanks() {
@@ -39,7 +32,6 @@ async function fetchITRanks() {
         if (!title || !href) return
 
         items.push({
-          rank: items.length + 1,
           title,
           url: href.startsWith('http') ? href : new URL(href, 'https://www.ithome.com/').href,
         })
@@ -55,5 +47,5 @@ async function fetchITRanks() {
 
 export async function getITRank(period: ITRankPeriod, forceUpdate = false) {
   const ranks = await withCache('news:it:rank', CACHE_TTL, fetchITRanks, forceUpdate)
-  return { period, label: IT_RANK_LABELS[period], items: ranks[period] }
+  return ranks[period]
 }

@@ -11,10 +11,6 @@ export function registerTiebaRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
     const { forceUpdate, limit } = c.req.valid('query')
     const items = (await getTiebaHot(forceUpdate)).slice(0, limit)
-    return respondJson(
-      c,
-      items,
-      hotViews('百度贴吧热门话题', (item) => item.scoreText),
-    )
+    return respondJson(c, items, hotViews('百度贴吧热门话题'))
   })
 }

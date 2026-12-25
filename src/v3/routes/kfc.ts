@@ -14,7 +14,11 @@ const route = createRoute({
   description: '随机或按 ID 获取疯狂星期四文案。',
   request: {
     query: z.object({
-      id: z.coerce.number().int().min(0).optional().openapi({ description: '条目 ID，不传则随机' }),
+      id: z
+        .string()
+        .regex(/^(0|[1-9]\d*)$/, '条目 ID 需为非负整数')
+        .optional()
+        .openapi({ description: '条目 ID，不传则随机' }),
     }),
   },
   responses: {
