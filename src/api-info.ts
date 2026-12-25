@@ -1,0 +1,211 @@
+import pkg from '../package.json' with { type: 'json' }
+
+import { config } from './config.ts'
+
+export function buildApiInfo() {
+  return {
+    name: '60s API',
+    description: '提供新闻资讯、热搜榜单、生活工具等聚合 API 服务。',
+    version: pkg.version,
+    author: config.author,
+    links: {
+      docs: config.docs,
+      github: config.github,
+      skill: config.skill,
+      userGroup: config.group,
+      groupLink: config.groupLink,
+    },
+    formats: {
+      available: ['json', 'text', 'markdown'],
+      default: 'json',
+      usage: '支持通过以下两种方式指定响应格式',
+      accept: {
+        json: 'Accept: application/json',
+        text: 'Accept: text/plain',
+        markdown: 'Accept: text/markdown',
+      },
+      format: {
+        json: '/v3/60s?format=json',
+        text: '/v3/60s?format=text',
+        markdown: '/v3/60s?format=markdown',
+      },
+    },
+    entrypoints: {
+      apifox: config.docs,
+      skill: config.skill,
+      openapiDocs: '/v3/docs',
+      openapiJson: '/v3/openapi.json',
+      rss: '/v3/60s/rss',
+    },
+    updated: {
+      text: pkg.updateTime,
+      ts: Math.floor(new Date(pkg.updateTime).getTime() / 1000),
+    },
+    versions: {
+      v3: {
+        baseUrl: '/v3',
+        openapi: '/v3/openapi.json',
+      },
+      v2: {
+        baseUrl: '/v2',
+      },
+    },
+    rss: {
+      title: '每天 60s 读懂世界',
+      url: '/v3/60s/rss',
+      type: 'application/rss+xml',
+    },
+  }
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+    return entities[char]
+  })
+}
+
+export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin: string) {
+  const entrypointLabels: Record<string, string> = {
+    apifox: '在线文档',
+    skill: 'AI Skill',
+    openapiDocs: '调试面板',
+    openapiJson: 'OpenAPI',
+    rss: '每日 60s RSS',
+  }
+  const entrypoints = Object.entries(info.entrypoints)
+    .map(([key, path]) => `<li><a href="${escapeHtml(path)}">${escapeHtml(entrypointLabels[key] ?? key)}</a></li>`)
+    .join('\n        ')
+  const versionLabels: Record<string, string> = {
+    v3: 'v3 API（推荐）',
+    v2: 'v2 API（已停止维护）',
+  }
+  const versions = Object.entries(info.versions)
+    .map(
+      ([key, detail]) =>
+        `<li><a href="${escapeHtml(detail.baseUrl)}">${escapeHtml(versionLabels[key] ?? key)}</a></li>`,
+    )
+    .join('\n        ')
+  const skillUrl = new URL(info.links.skill, origin).href
+  const quickStartPrompt = `请阅读 ${skillUrl}，帮我接入 ${info.name}。`
+
+  return `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(info.name)}</title>
+    <link rel="alternate" type="${escapeHtml(info.rss.type)}" title="${escapeHtml(info.rss.title)}" href="${escapeHtml(info.rss.url)}" />
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 48px auto; padding: 0 20px; color: #1f2937; font-size: 16px; line-height: 1.6; }
+      h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 0 0 10px; }
+      h2 { font-size: 18px; font-weight: 600; line-height: 1.4; margin: 28px 0 8px; color: #111827; }
+      p { margin: 8px 0; }
+      ul { padding-left: 1.25em; margin: 8px 0; }
+      .link-list { list-style: none; padding-left: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+      .link-list li { margin: 0; }
+      li { margin: 4px 0; }
+      a { color: #2563eb; text-decoration: none; text-underline-offset: 3px; }
+      a:hover, a:focus-visible { text-decoration: underline; }
+      code { background: #f3f4f6; padding: 2px 4px; border-radius: 4px; }
+      .muted { color: #6b7280; font-size: 14px; }
+      .quick-start { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 8px 10px 14px; background: #f3f4f6; border-radius: 8px; }
+      .quick-start code { flex: 1; min-width: 0; padding: 0; background: transparent; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; color: #111827; word-break: break-all; }
+      .quick-start button { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 76px; height: 32px; padding: 0 10px; border: none; border-radius: 6px; background: #e5e7eb; color: #374151; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s, color 0.15s; }
+      .quick-start button:hover { background: #d1d5db; color: #111827; }
+      .quick-start button:active { background: #cbd5e1; }
+      .quick-start button:focus-visible { outline: 2px solid #374151; outline-offset: 2px; }
+      .quick-start button[data-copied='true'] { background: #374151; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>${escapeHtml(info.name)}</h1>
+      <p>${escapeHtml(info.description)}</p>
+      <p class="muted">当前版本 ${escapeHtml(info.version)}，更新于 ${escapeHtml(info.updated.text)}</p>
+      <h2>快速开始</h2>
+      <p class="muted">复制下方文案给 AI，帮你快速开始。</p>
+      <div class="quick-start">
+        <code id="quick-start-prompt">${escapeHtml(quickStartPrompt)}</code>
+        <button type="button" id="copy-prompt" aria-label="复制快速开始文案">复制</button>
+      </div>
+      <script>
+        const button = document.querySelector('#copy-prompt')
+        const prompt = document.querySelector('#quick-start-prompt')
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(prompt.textContent)
+            button.textContent = '已复制'
+            button.dataset.copied = 'true'
+          } catch {
+            button.textContent = '复制失败'
+          }
+          setTimeout(() => {
+            button.textContent = '复制'
+            delete button.dataset.copied
+          }, 1500)
+        })
+      </script>
+      <h2>快速入口</h2>
+      <ul class="link-list">
+        ${entrypoints}
+      </ul>
+      <h2>版本</h2>
+      <ul>
+        ${versions}
+      </ul>
+      <h2>核心 API 用法</h2>
+      <p>每天六十秒看世界新闻，支持多种格式：</p>
+      <ul>
+        <li>文本：<a href="${escapeHtml(info.formats.format.text)}"><code>${escapeHtml(info.formats.format.text)}</code></a></li>
+        <li>Markdown：<a href="${escapeHtml(info.formats.format.markdown)}"><code>${escapeHtml(info.formats.format.markdown)}</code></a></li>
+        <li>JSON：<a href="${escapeHtml(info.formats.format.json)}"><code>${escapeHtml(info.formats.format.json)}</code></a></li>
+        <li>图片：<a href="/v3/60s?format=image"><code>/v3/60s?format=image</code></a></li>
+      </ul>
+      <h2>响应格式</h2>
+      <p>除特殊说明外，所有 API 支持 ${info.formats.available.map((format) => `<code>${escapeHtml(format)}</code>`).join(' / ')}，默认 <code>${escapeHtml(info.formats.default)}</code>。</p>
+      <p class="muted">${escapeHtml(info.formats.usage)}：</p>
+      <ul>
+        <li>
+          <code>Accept</code> 请求头（推荐）
+          <ul>
+            <li>JSON: 不填或者设置为 <code>${escapeHtml(info.formats.accept.json)}</code></li>
+            <li>文本: <code>${escapeHtml(info.formats.accept.text)}</code></li>
+            <li>Markdown: <code>${escapeHtml(info.formats.accept.markdown)}</code></li>
+          </ul>
+        </li>
+        <li>
+          <code>format</code> 查询参数（备选方案）
+          <ul>
+            <li>JSON: 不填或者设置为 <code>${escapeHtml(info.formats.format.json)}</code></li>
+            <li>文本: <code>${escapeHtml(info.formats.format.text)}</code></li>
+            <li>Markdown: <code>${escapeHtml(info.formats.format.markdown)}</code></li>
+          </ul>
+        </li>
+      </ul>
+      <h2>社区</h2>
+      <ul class="link-list">
+        <li><a href="${escapeHtml(info.links.github)}">GitHub</a></li>
+        <li><a href="${escapeHtml(info.links.github)}/issues">反馈问题</a></li>
+        <li><a href="${escapeHtml(info.links.groupLink)}">加入群聊</a></li>
+      </ul>
+    </main>
+  </body>
+</html>`
+}
+
+export function buildVersionInfo(version: 'v2' | 'v3', endpoints: string[], extra: { openapi?: string } = {}) {
+  return {
+    name: '60s API',
+    version,
+    baseUrl: `/${version}`,
+    ...extra,
+    endpoints,
+  }
+}

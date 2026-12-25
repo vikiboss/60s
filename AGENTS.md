@@ -1,190 +1,61 @@
 # AGENTS.md
 
-This file provides guidance to agent when working with code in this repository.
+Guidance for agents working in this repository.
 
 ## Project Overview
 
-60s API is a comprehensive API collection providing news, trending topics, and utility services. Built with Deno and Oak framework, it supports multiple runtime environments (Deno, Node.js, Bun) and deployment platforms (Docker, Cloudflare Workers).
+60s API provides news, trending topics and utility APIs. It runs on Hono v5 with Node.js / Docker / Cloudflare Workers. `/v3` is the active API; `/v2` is a frozen compatibility layer. Use pnpm.
 
-## Development Commands
-
-### Running the application
+## Commands
 
 ```bash
-# Development mode (port 4398)
-pnpm run dev
-
-# Production mode (port 4398)
-pnpm run start
-
-# Docker
+pnpm run dev            # dev server with watch, port 4398
+pnpm run start          # run without watch, port 4398
+npx tsc --noEmit        # type-check
+npx prettier --write src/v3
 pnpm run docker:build
-pnpm run docker:run
+pnpm run cf:deploy
 ```
 
-### Common operations
-
-```bash
-# Update all lockfiles
-pnpm run update-lockfile
-
-# Release new version (bumps version and creates git tag)
-pnpm run release
-```
+The default port in `src/config.ts` is `4399`; scripts override it with `PORT=4398`.
 
 ## Architecture
 
-### Core Structure
+- Entry points: `node.ts`, `cf-worker.ts`.
+- `src/app.ts`: top-level Hono app, homepage, `/health`, `/favicon.ico`, `/skill.md`, `/v3`, `/v2`.
+- `src/v3/routes/<endpoint>.ts`: HTTP contract, OpenAPI, query validation and response negotiation. Keep thin.
+- `src/v3/services/<endpoint>.ts`: upstream fetching, parsing, business logic, caching and response schemas.
+- `src/v3/lib/`: generic shared helpers (`cache`, `fetch`, `time`, `respond`, `negotiate`, `openapi`, etc.).
+- `src/v3/register-routes.ts`: flat list of route registrars. Add new routes here.
+- `src/v2/`: legacy implementation. Do not expand or refactor it unless a v2 fix requires it.
 
-- **Entry points**: `deno.ts`, `node.ts`, `bun.ts`, `cf-worker.ts` for different runtimes
-- **Main app**: `src/app.ts` - Oak application with middleware setup
-- **Routing**: `src/router.ts` - centralized route definitions with `/v2` prefix
-- **Modules**: `src/modules/` - individual API service implementations
-- **Middlewares**: `src/middlewares/` - cross-cutting concerns (CORS, error handling, encoding)
+One endpoint = one route file + one matching service file. Endpoint paths use short, concrete, kebab-case names (for example `/epic`, `/lyric`).
 
-### Key Components
+## v3 Conventions
 
-- **Common utilities**: `src/common.ts` - shared functions for JSON building, parameter extraction, date formatting
-- **Configuration**: `src/config.ts` - environment-based settings
-- **Encoding middleware**: Handles `encoding` query parameter for response format transformation
+- Return domain payloads directly via `respondJson()`; errors use `{ error: { code, message, details? } }` via `HTTPException`. Metadata stays in response headers.
+- Support `format=json|text|markdown` and `Accept` negotiation. Use the optional `text` renderer; markdown uses `jsonToMarkdown()`.
+- Define routes with `createRoute()` and Zod schemas, plus `successResponse()` / `errorResponse()` from `src/v3/lib/openapi.ts`.
+- Cache expensive upstream calls with `withCache()` and expose `forceUpdate` via `CacheQuerySchema`.
+- Use `dayjs` + `TZ_SHANGHAI` from `src/v3/lib/time.ts`, and fetch helpers from `src/v3/lib/fetch.ts` with explicit timeouts.
+- Use Hono defaults and framework features directly.
 
-## Development Guidelines
+## Naming Conventions
 
-### Module Development Pattern
+Query parameters:
 
-Each API endpoint follows a consistent module pattern:
+- `query` for search/lookup, `location` for places (`city` / `province` only for disambiguation), `text` for raw input, `date` for calendar days.
+- `id` for identifiers; use semantic names for domain values such as `domain`, `url`, `ip`, `base`, `event`.
+- Shared names: `limit`, `forceUpdate`, `all`, `clean`, `format`. Ranking/category variants use sub-paths instead of `type`.
+- Required parameters must be explicitly required in Zod; do not preset defaults for values like `location` or `base`.
 
-1. **Create service class** in `src/modules/[name].module.ts`
-2. **Implement `handle()` method** returning Oak RouterMiddleware
-3. **Handle different encoding formats** in the middleware (see Response Formats below)
-4. **Register route** in `src/router.ts`
-5. **Import and add** to router configuration
+JSON fields:
 
-Example structure:
-
-```typescript
-export class MyModule {
-  async handle(): RouterMiddleware<any> {
-    return async (ctx) => {
-      const encoding = ctx.state.encoding
-      const data = await this.fetchData()
-
-      if (encoding === 'text') {
-        ctx.response.body = this.formatAsText(data)
-      } else if (encoding === 'markdown') {
-        ctx.response.body = this.formatAsMarkdown(data)
-      } else {
-        ctx.response.body = Common.buildJson(data)
-      }
-    }
-  }
-}
-```
-
-### Response Format Standards
-
-**IMPORTANT**: Unless specifically noted otherwise, ALL APIs MUST support these three encoding formats:
-
-- `json` (default) - structured JSON response via `Common.buildJson()`
-- `text` - plain text format for terminal/script usage
-- `markdown` - markdown formatted text for documentation/display
-
-Special formats (only when explicitly needed):
-
-- `image` - redirect to image URL
-- `image-proxy` - proxied image content
-- `html` - HTML encoded output
-
-### Time Handling Standards
-
-**ALWAYS use `dayjs` for time operations:**
-
-```typescript
-import { dayjs, TZ_SHANGHAI } from './common.ts'
-
-// Get current time in Shanghai timezone
-const now = dayjs().tz(TZ_SHANGHAI)
-
-// Format date
-const dateStr = now.format('YYYY-MM-DD')
-
-// Parse and convert timezone
-const parsedDate = dayjs(timestamp).tz(TZ_SHANGHAI)
-```
-
-**Default timezone**: Always use `TZ_SHANGHAI` (`Asia/Shanghai`) for all time operations unless explicitly specified otherwise.
-
-### Common Patterns
-
-**Response Building:**
-
-```typescript
-// Success response
-ctx.response.body = Common.buildJson(data)
-
-// Error response with custom message
-ctx.response.status = 400
-ctx.response.body = Common.buildJson(null, 400, 'Custom error message')
-
-// Require arguments
-if (!param) {
-  Common.requireArguments('paramName', ctx.response)
-  return
-}
-```
-
-**Parameter Handling:**
-
-```typescript
-// Query parameters
-const param = ctx.request.url.searchParams.get('param')
-
-// Support both query and POST body (for large params)
-const largeParam = await Common.getParam('param', ctx.request, true)
-```
-
-**Web Scraping:**
-
-```typescript
-// Always use Common.chromeUA for User-Agent
-const response = await fetch(url, {
-  headers: { 'User-Agent': Common.chromeUA },
-})
-```
-
-**Caching:**
-
-```typescript
-// Implement caching for expensive operations
-const cache = new Map<string, { data: any; timestamp: number }>()
-const CACHE_TTL = 30 * 60 * 1000 // 30 minutes
-
-// Check cache before fetching
-const cached = cache.get(key)
-if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-  return cached.data
-}
-```
-
-### Code Quality Standards
-
-- **Type Safety**: Use TypeScript types, avoid `any` when possible
-- **Error Handling**: Always handle fetch errors and invalid responses
-- **Validation**: Validate required parameters using `Common.requireArguments()`
-- **Consistency**: Follow existing code patterns in `src/modules/`
-- **Documentation**: Add JSDoc comments for complex functions
-- **Testing**: Test all three encoding formats (json/text/markdown) when adding new APIs
-
-### Useful Utilities
-
-From `src/common.ts`:
-
-- `Common.buildJson()` - Standard JSON response builder
-- `Common.requireArguments()` - Parameter validation
-- `dayjs` / `TZ_SHANGHAI` - Time operations (prefer over `Common.localeDate()`/`Common.localeTime()`)
-- `Common.randomInt()` / `Common.randomItem()` - Random utilities
-- `Common.md5()` - MD5 hashing
-- `Common.qs()` - Query string builder
-- `Common.tryRepoUrl()` - GitHub CDN fallback fetcher
-
-**Note**: `Common.localeDate()` and `Common.localeTime()` are legacy utilities. For new code, always use `dayjs` with `TZ_SHANGHAI` timezone as shown in the Time Handling Standards section.
+- Use camelCase. Normalize legacy field names when touching an endpoint; do not keep compatibility aliases.
+- `id` is always a string. Use `title` for content items, `name` for entities/places/categories.
+- Use `description` for summaries and `content` for full plain text.
+- Use `url` for links, `cover` for cover images, and semantic names like `avatar`, `logo`, `icon`; reserve `image` for dedicated image assets.
+- Timestamps use a pair: `<event>` as Shanghai time `YYYY-MM-DD HH:mm:ss` (`''` when unknown) and `<event>At` as a 13-digit Unix millisecond value (`0` when unknown), e.g. `created` / `createdAt`.
+- `date` is `YYYY-MM-DD`; `time` is `HH:mm` or `HH:mm:ss`; `duration` is in seconds unless the unit is part of the name.
+- Counts use `<noun>Count`; keep numeric metrics numeric and formatted display strings as `<field>Text`. Booleans use `isXxx` / `hasXxx`.
+- Arrays use plural names and default to `[]`; missing strings default to `''`; use `null` only for semantically nullable values.
