@@ -4,7 +4,7 @@ Guidance for agents working in this repository.
 
 ## Project Overview
 
-60s API provides news, trending topics and utility APIs. It runs on Hono v5 with Node.js / Docker / Cloudflare Workers. `/v3` is the active API; `/v2` is a frozen compatibility layer. Use pnpm.
+60s API provides news, trending topics and utility APIs. It runs on Hono v5 with Node.js / Docker / Cloudflare Workers. `/v3` is the active API; `/v2` is a frozen compatibility layer deprecated with sunset on 2027-07-01. Use pnpm.
 
 ## Commands
 

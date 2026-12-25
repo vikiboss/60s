@@ -1,7 +1,7 @@
 import pkg from '../../package.json' with { type: 'json' }
 import crypto from 'node:crypto'
 import { Buffer } from 'node:buffer'
-import { COMMON_MSG, config } from '../config.ts'
+import { COMMON_MSG, config, V2_DEPRECATION } from '../config.ts'
 
 import type { BinaryToTextEncoding } from 'node:crypto'
 
@@ -30,7 +30,7 @@ export class Common {
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 
   static buildJson(data: boolean | number | string | object | null, code = 200, message = COMMON_MSG) {
-    const response = { code, message, data }
+    const response = { code, message, data, notice: V2_DEPRECATION.message }
 
     if (config.debug) {
       return {

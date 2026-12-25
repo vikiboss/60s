@@ -78,6 +78,15 @@ description: 60s API 使用指南。通过 /v3 接口获取每日资讯、热搜
 - 翻译支持语言列表：`/v3/static/fanyi-langs`
 - 奥运会赛事列表：`/v3/static/olympics-events`
 
+## 从 v2 迁移
+
+`/v2` 已停止维护，将于 2027-07-01 停止服务，请迁移到 `/v3`。`/v2` 的响应会附带 `Deprecation`、`Sunset`、`Link` 提示头。
+
+- 先读取 `{baseUrl}/v3/openapi.json`，按 OpenAPI 获取最新路径、参数和响应字段，不要沿用 v2 的路径和字段名。
+- v3 直接返回业务数据，不再使用 v2 的 `{ code, message, data }` 包装；错误格式为 `{ "error": { "code", "message", "details" } }`。
+- 字段统一使用 camelCase，时间字段成对返回 `<event>`（上海时间）与 `<event>At`（毫秒时间戳）。
+- 通过 `format=json|text|markdown` 或 `Accept` 请求头协商格式；缓存接口可用 `forceUpdate=1` 强制刷新。
+
 ## 使用步骤
 
 1. 读取 `{baseUrl}/v3/openapi.json`，根据 `paths` 确认接口及参数、响应结构。
@@ -99,7 +108,7 @@ curl "https://60s.viki.moe/v3/60s?format=image" -o 60s.png
 
 ## 注意事项
 
-- 仅使用 `/v3` 接口，`/v2` 仅保留兼容。
+- 仅使用 `/v3` 接口；`/v2` 已停止维护，将于 2027-07-01 停止服务。
 - 不要凭本文件猜参数名或响应字段，调用前先读取 OpenAPI。
 - 支持缓存的接口可通过 `forceUpdate=1` 强制刷新，具体以 OpenAPI 为准。
 - 公共实例有请求额度限制，生产环境建议自托管。

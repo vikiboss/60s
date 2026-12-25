@@ -1,6 +1,6 @@
 import pkg from '../package.json' with { type: 'json' }
 
-import { config } from './config.ts'
+import { config, V2_DEPRECATION } from './config.ts'
 
 export function buildApiInfo() {
   return {
@@ -48,6 +48,10 @@ export function buildApiInfo() {
       },
       v2: {
         baseUrl: '/v2',
+        deprecated: true,
+        sunset: V2_DEPRECATION.deadline,
+        migration: config.skill,
+        notice: V2_DEPRECATION.message,
       },
     },
     rss: {
@@ -84,7 +88,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
     .join('\n        ')
   const versionLabels: Record<string, string> = {
     v3: 'v3 API（推荐）',
-    v2: 'v2 API（已停止维护）',
+    v2: `v2 API（已停止维护，${V2_DEPRECATION.deadline} 停用）`,
   }
   const versions = Object.entries(info.versions)
     .map(
