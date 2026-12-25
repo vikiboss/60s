@@ -6,17 +6,17 @@ export const QrDataSchema = z.object({
   text: z.string(),
   size: z.number().int(),
   level: z.enum(['L', 'M', 'Q', 'H']),
-  typeNumber: z.number().int().nullable(),
+  version: z.number().int().nullable(),
   base64: z.string(),
   dataUri: z.string(),
 })
 
-export function generateQrcode(text: string, size: number, level: string, type?: number) {
+export function generateQrcode(text: string, size: number, level: string, version?: number) {
   const normalizedLevel = level.toUpperCase() as 'L' | 'M' | 'Q' | 'H'
   const dataUri = qrcode(text, {
     size,
     errorCorrectLevel: normalizedLevel,
-    typeNumber: type as Params['typeNumber'] | undefined,
+    typeNumber: version as Params['typeNumber'] | undefined,
   })
   const base64 = dataUri.split(',')[1] || ''
   const mimeType = dataUri.match(/^data:([^;]+)/)?.[1] ?? 'image/gif'
@@ -26,7 +26,7 @@ export function generateQrcode(text: string, size: number, level: string, type?:
     text,
     size,
     level: normalizedLevel,
-    typeNumber: type ?? null,
+    version: version ?? null,
     base64,
     dataUri,
   }

@@ -3,10 +3,11 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi'
 import type { V3Env } from '../env.ts'
 import { respondJson } from '../lib/respond.ts'
 import { errorResponse, successResponse } from '../lib/openapi.ts'
-import { getHitokoto, TextItemSchema } from '../services/hitokoto.ts'
+import { TextItemSchema } from '../schemas/common.ts'
+import { getHitokoto } from '../services/hitokoto.ts'
 
-const IndexQuerySchema = z.object({
-  index: z.coerce.number().int().min(0).optional().openapi({ description: '从 0 开始的条目索引，不传则随机返回' }),
+const IdQuerySchema = z.object({
+  id: z.coerce.number().int().min(0).optional().openapi({ description: '条目 ID，不传则随机返回' }),
 })
 
 const route = createRoute({
@@ -14,17 +15,17 @@ const route = createRoute({
   path: '/hitokoto',
   tags: ['趣味内容'],
   summary: '一言',
-  request: { query: IndexQuerySchema },
+  request: { query: IdQuerySchema },
   responses: {
     200: successResponse(TextItemSchema, '随机或指定一言'),
-    404: errorResponse('未找到对应索引'),
+    404: errorResponse('未找到对应条目'),
   },
 })
 
 export function registerHitokotoRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { index } = c.req.valid('query')
-    const data = getHitokoto(index)
+    const { id } = c.req.valid('query')
+    const data = getHitokoto(id)
 
     return respondJson(c, data, {
       text: (value) => value.text,

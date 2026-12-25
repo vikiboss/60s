@@ -109,7 +109,7 @@ export async function getTranslate(text: string, from: string, to: string) {
 
   const isLangValid = (code: string) => code === 'auto' || langMap.has(code)
   if (!isLangValid(from) || !isLangValid(to)) {
-    throw new HTTPException(400, { message: '不支持的语言类型，请通过 /v3/fanyi-langs 接口查询支持的语言类型' })
+    throw new HTTPException(400, { message: '不支持的语言类型，请通过 /v3/static/fanyi-langs 接口查询支持的语言类型' })
   }
 
   const data = await fetchTranslate(text, from, to)

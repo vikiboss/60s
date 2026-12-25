@@ -14,7 +14,7 @@ const route = createRoute({
   description: '获取指定地区今日油价及下次调价预测。',
   request: {
     query: CacheQuerySchema.extend({
-      region: z.string().trim().min(1).optional().default('北京').openapi({ description: '地区名称，默认 北京' }),
+      location: z.string().trim().min(1).openapi({ description: '地区名称' }),
     }),
   },
   responses: {
@@ -26,8 +26,8 @@ const route = createRoute({
 
 export function registerFuelPriceRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { region, forceUpdate } = c.req.valid('query')
-    const data = await getFuelPrice(region, forceUpdate)
+    const { location, forceUpdate } = c.req.valid('query')
+    const data = await getFuelPrice(location, forceUpdate)
 
     return respondJson(c, data, {
       text: (value) =>

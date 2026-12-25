@@ -1,14 +1,8 @@
-import { z } from '@hono/zod-openapi'
 import { HTTPException } from 'hono/http-exception'
 
 import { withCache } from '../lib/cache.ts'
 import { fetchText } from '../lib/fetch.ts'
-import { pickByIndex } from '../lib/pick.ts'
-
-export const KfcSchema = z.object({
-  index: z.number().int(),
-  kfc: z.string(),
-})
+import { pickById } from '../lib/pick.ts'
 
 async function fetchKfcList() {
   const urls = [
@@ -30,8 +24,8 @@ async function fetchKfcList() {
   throw new HTTPException(502, { message: '获取疯狂星期四文案失败' })
 }
 
-export async function getKfc(index?: number) {
+export async function getKfc(id?: number) {
   const list = await withCache('fun:kfc', 24 * 60 * 60 * 1000, fetchKfcList)
-  const picked = pickByIndex(list, index, '疯狂星期四文案')
-  return { index: picked.index, kfc: picked.item }
+  const picked = pickById(list, id, '疯狂星期四文案')
+  return { id: picked.id, text: picked.item }
 }

@@ -9,12 +9,8 @@ const route = createHotRoute('/dongchedi', '懂车帝热搜', '获取懂车帝�
 
 export function registerDongchediRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getDongchediHot(forceUpdate)
-    return respondJson(
-      c,
-      items,
-      hotViews('懂车帝热搜', (item) => item.scoreText),
-    )
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getDongchediHot(forceUpdate)).slice(0, limit)
+    return respondJson(c, items, hotViews('懂车帝热搜'))
   })
 }

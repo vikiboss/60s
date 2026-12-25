@@ -4,14 +4,12 @@ import { registerAiNewsRoute } from './routes/ai-news.ts'
 import { registerAnswerRoute } from './routes/answer.ts'
 import { registerAwesomeJsRoute } from './routes/awesome-js.ts'
 import { registerBaiduRoute } from './routes/baidu.ts'
-import { registerBaiduTeleplayRoute } from './routes/baidu-teleplay.ts'
 import { registerBaikeRoute } from './routes/baike.ts'
-import { registerBilibiliRoute } from './routes/bilibili.ts'
-import { registerBingDailyRoute } from './routes/bing-daily.ts'
+import { registerBiliRoute } from './routes/bili.ts'
+import { registerBingRoute } from './routes/bing.ts'
 import { registerChangyaRoute } from './routes/changya.ts'
-import { registerDadJokeRoute } from './routes/dad-joke.ts'
 import { registerDongchediRoute } from './routes/dongchedi.ts'
-import { registerDoubanWeeklyRoute } from './routes/douban-weekly.ts'
+import { registerDoubanRoute } from './routes/douban.ts'
 import { registerDouyinRoute } from './routes/douyin.ts'
 import { registerDuanziRoute } from './routes/duanzi.ts'
 import { registerEpicRoute } from './routes/epic.ts'
@@ -55,14 +53,12 @@ const routeRegistrars = [
   registerAnswerRoute,
   registerAwesomeJsRoute,
   registerBaiduRoute,
-  registerBaiduTeleplayRoute,
   registerBaikeRoute,
-  registerBilibiliRoute,
-  registerBingDailyRoute,
+  registerBiliRoute,
+  registerBingRoute,
   registerChangyaRoute,
-  registerDadJokeRoute,
   registerDongchediRoute,
-  registerDoubanWeeklyRoute,
+  registerDoubanRoute,
   registerDouyinRoute,
   registerDuanziRoute,
   registerEpicRoute,

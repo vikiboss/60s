@@ -5,11 +5,8 @@ import { fetchJson } from '../lib/fetch.ts'
 import { HOT_CACHE_TTL } from '../lib/hot.ts'
 
 export const DongchediItemSchema = z.object({
-  rank: z.number().int(),
   title: z.string(),
   url: z.string(),
-  score: z.number(),
-  scoreText: z.string(),
 })
 
 async function fetchDongchedi() {
@@ -20,16 +17,10 @@ async function fetchDongchedi() {
   const board = ((body?.data?.rank_board ?? []) as any[]).find((item) => item.rank_code === 0)
   const list: any[] = board?.tops ?? []
 
-  return list.map((item, index) => {
-    const score = Number(item.score ?? 0) || 0
-    return {
-      rank: index + 1,
-      title: String(item.title ?? ''),
-      url: `https://www.dongchedi.com/search?keyword=${encodeURIComponent(item.title ?? '')}`,
-      score,
-      scoreText: score >= 10000 ? `${(score / 10000).toFixed(1)}w` : score ? String(score) : '',
-    }
-  })
+  return list.map((item) => ({
+    title: String(item.title ?? ''),
+    url: `https://www.dongchedi.com/search?keyword=${encodeURIComponent(item.title ?? '')}`,
+  }))
 }
 
 export function getDongchediHot(forceUpdate = false) {

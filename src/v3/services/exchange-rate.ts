@@ -21,18 +21,18 @@ export const ExchangeRateSchema = z.object({
   rates: z.array(RateItemSchema),
 })
 
-async function fetchExchangeRate(currency: string) {
-  const response = await fetchJson<any>(`https://open.er-api.com/v6/latest/${currency}`)
+async function fetchExchangeRate(base: string) {
+  const response = await fetchJson<any>(`https://open.er-api.com/v6/latest/${base}`)
 
   if (response?.result !== 'success' || !response.rates) {
-    throw new HTTPException(502, { message: `获取 ${currency} 汇率失败` })
+    throw new HTTPException(502, { message: `获取 ${base} 汇率失败` })
   }
 
   const updatedAt = (response.time_last_update_unix ?? 0) * 1000
   const nextUpdatedAt = (response.time_next_update_unix ?? 0) * 1000
 
   return {
-    base: response.base_code ?? currency,
+    base: response.base_code ?? base,
     updated: updatedAt ? dayjs(updatedAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
     updatedAt,
     nextUpdated: nextUpdatedAt ? dayjs(nextUpdatedAt).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
@@ -43,7 +43,7 @@ async function fetchExchangeRate(currency: string) {
   }
 }
 
-export function getExchangeRate(currency = 'CNY', forceUpdate = false) {
-  const base = currency.toUpperCase()
-  return withCache(`finance:exchange:${base}`, CACHE_TTL, () => fetchExchangeRate(base), forceUpdate)
+export function getExchangeRate(base: string, forceUpdate = false) {
+  const baseCode = base.toUpperCase()
+  return withCache(`finance:exchange:${baseCode}`, CACHE_TTL, () => fetchExchangeRate(baseCode), forceUpdate)
 }

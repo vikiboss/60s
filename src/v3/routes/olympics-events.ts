@@ -7,10 +7,11 @@ import { getOlympicEvents, OlympicEventSchema } from '../services/olympics-event
 
 const route = createRoute({
   method: 'get',
-  path: '/olympics-events',
-  tags: ['生活服务'],
+  path: '/static/olympics-events',
+  tags: ['静态数据'],
   summary: '奥运会赛事列表',
-  description: '获取历届夏季和冬季奥运会赛事列表。',
+  description:
+    '辅助静态接口：获取历届夏季和冬季奥运会赛事 ID 与名称列表，供 /v3/olympics-medals 接口的 event 参数参考。',
   responses: {
     200: successResponse(z.array(OlympicEventSchema), '奥运会赛事列表'),
     502: errorResponse('数据获取失败'),

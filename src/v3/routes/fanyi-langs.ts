@@ -7,10 +7,10 @@ import { getFanyiLangs, LangSchema } from '../services/fanyi-langs.ts'
 
 const route = createRoute({
   method: 'get',
-  path: '/fanyi-langs',
-  tags: ['实用工具'],
+  path: '/static/fanyi-langs',
+  tags: ['静态数据'],
   summary: '翻译支持语言列表',
-  description: '获取翻译服务支持的语言列表。',
+  description: '辅助静态接口：获取翻译服务支持的语言代码列表，供 /v3/fanyi 接口的 from/to 参数参考。',
   responses: {
     200: successResponse(LangSchema.array(), '语言列表'),
   },

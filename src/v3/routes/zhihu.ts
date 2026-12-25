@@ -9,8 +9,8 @@ const route = createHotRoute('/zhihu', '知乎热榜', '获取知乎实时热榜
 
 export function registerZhihuRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getZhihuHot(forceUpdate)
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getZhihuHot(forceUpdate)).slice(0, limit)
     return respondJson(
       c,
       items,

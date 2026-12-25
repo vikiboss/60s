@@ -9,8 +9,8 @@ const route = createHotRoute('/douyin', '抖音热搜', '获取抖音实时热�
 
 export function registerDouyinRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getDouyinHot(forceUpdate)
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getDouyinHot(forceUpdate)).slice(0, limit)
     return respondJson(
       c,
       items,

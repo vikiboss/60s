@@ -9,8 +9,8 @@ const route = createHotRoute('/quark', '夸克热点', '获取夸克热点文章
 
 export function registerQuarkRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getQuarkHot(forceUpdate)
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getQuarkHot(forceUpdate)).slice(0, limit)
     return respondJson(
       c,
       items,

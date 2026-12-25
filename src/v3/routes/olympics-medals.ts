@@ -14,7 +14,11 @@ const route = createRoute({
   description: '获取当前或指定届奥运会的奖牌榜。',
   request: {
     query: CacheQuerySchema.extend({
-      id: z.string().trim().optional().openapi({ description: '奥运赛事 ID（如 milano-cortina-2026），默认当前赛事' }),
+      event: z
+        .string()
+        .trim()
+        .optional()
+        .openapi({ description: '奥运赛事 ID（如 milano-cortina-2026），默认当前赛事' }),
     }),
   },
   responses: {
@@ -26,8 +30,8 @@ const route = createRoute({
 
 export function registerOlympicsMedalsRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { id, forceUpdate } = c.req.valid('query')
-    const data = await getOlympicsMedals(id, forceUpdate)
+    const { event, forceUpdate } = c.req.valid('query')
+    const data = await getOlympicsMedals(event, forceUpdate)
 
     return respondJson(c, data, {
       text: (value) =>

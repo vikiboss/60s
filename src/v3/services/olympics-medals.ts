@@ -186,13 +186,13 @@ async function fetchHistoryMedals(id: string) {
   }
 }
 
-export function getOlympicsMedals(id?: string, forceUpdate = false) {
-  const isOngoing = !id || id === ONGOING_EVENT.id
+export function getOlympicsMedals(event?: string, forceUpdate = false) {
+  const isOngoing = !event || event === ONGOING_EVENT.id
   return withCache(
-    `olympics:medals:${isOngoing ? ONGOING_EVENT.id : id}`,
+    `olympics:medals:${isOngoing ? ONGOING_EVENT.id : event}`,
     60 * 1000,
     () =>
-      isOngoing ? fetchOngoingMedals().catch(() => fetchHistoryMedals(ONGOING_EVENT.id)) : fetchHistoryMedals(id!),
+      isOngoing ? fetchOngoingMedals().catch(() => fetchHistoryMedals(ONGOING_EVENT.id)) : fetchHistoryMedals(event!),
     forceUpdate,
   )
 }

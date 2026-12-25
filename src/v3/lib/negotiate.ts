@@ -126,9 +126,9 @@ export async function negotiateResponse<T>(
       const mediaType = FORMAT_MEDIA_TYPES[format] ?? (available.includes(format) ? format : undefined)
       if (!mediaType) {
         return c.json(
-          buildErrorBody(c, {
+          buildErrorBody({
             code: 'VALIDATION_ERROR',
-            message: `不支持的 format 参数: ${format}，可选: ${formats.join(', ')}`,
+            message: `不支持的 format 参数：${format}，可选：${formats.join('、')}，例如：format=${formats[0]}`,
           }),
           400,
         )
@@ -136,7 +136,7 @@ export async function negotiateResponse<T>(
       selected = representations.find((item) => item.mediaType === mediaType)
       if (!selected) {
         return c.json(
-          buildErrorBody(c, {
+          buildErrorBody({
             code: 'NOT_ACCEPTABLE',
             message: `当前接口不支持该响应格式，可选: ${formats.join(', ')}`,
           }),
@@ -148,7 +148,7 @@ export async function negotiateResponse<T>(
     const mediaType = selectMediaType(c.req.header('accept'), available)
     if (!mediaType) {
       return c.json(
-        buildErrorBody(c, {
+        buildErrorBody({
           code: 'NOT_ACCEPTABLE',
           message: `不支持的响应类型，可选: ${formats.join(', ')}`,
         }),

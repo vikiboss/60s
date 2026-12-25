@@ -22,7 +22,7 @@ export function registerChangyaRoute(app: OpenAPIHono<V3Env>) {
     const data = await getChangya()
 
     return respondJson(c, data, {
-      text: (value) => value.audio.url,
+      text: (value) => value.audio.mp3 || value.audio.wav,
     })
   })
 }

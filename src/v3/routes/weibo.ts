@@ -9,8 +9,8 @@ const route = createHotRoute('/weibo', '微博热搜', '获取微博实时热搜
 
 export function registerWeiboRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getWeiboHot(forceUpdate)
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getWeiboHot(forceUpdate)).slice(0, limit)
     return respondJson(
       c,
       items,

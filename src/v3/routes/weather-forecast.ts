@@ -14,7 +14,7 @@ const route = createRoute({
   description: '获取指定城市的逐小时与逐日天气预报。',
   request: {
     query: CacheQuerySchema.extend({
-      location: z.string().trim().min(1).optional().default('北京').openapi({ description: '城市名称，默认 北京' }),
+      location: z.string().trim().min(1).openapi({ description: '城市名称' }),
       city: z.string().trim().optional().default('').openapi({ description: '城市名称（用于消歧）' }),
       province: z.string().trim().optional().default('').openapi({ description: '省份名称（用于消歧）' }),
       days: z.coerce.number().int().min(1).max(8).default(7).openapi({ description: '预报天数（1-8），默认 7' }),

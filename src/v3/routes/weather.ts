@@ -14,7 +14,7 @@ const route = createRoute({
   description: '获取指定城市的实时天气、空气质量、日出日落、生活指数与预警信息。',
   request: {
     query: CacheQuerySchema.extend({
-      location: z.string().trim().min(1).optional().default('北京').openapi({ description: '城市名称，默认 北京' }),
+      location: z.string().trim().min(1).openapi({ description: '城市名称' }),
       city: z.string().trim().optional().default('').openapi({ description: '城市名称（用于消歧）' }),
       province: z.string().trim().optional().default('').openapi({ description: '省份名称（用于消歧）' }),
     }),

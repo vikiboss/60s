@@ -25,7 +25,7 @@ export function handleV3Error<E extends Env>(): ErrorHandler<E> {
       if (err.res) return err.getResponse()
 
       return c.json(
-        buildErrorBody(ctx, {
+        buildErrorBody({
           code: HTTP_ERROR_CODES[err.status] ?? 'HTTP_ERROR',
           message: err.message,
         }),
@@ -37,6 +37,6 @@ export function handleV3Error<E extends Env>(): ErrorHandler<E> {
       .replace(/\s+/g, ' ')
       .slice(0, 200)
     console.error(`${getRequestId(ctx)} ERROR ${detail}`)
-    return c.json(buildErrorBody(ctx, { code: 'INTERNAL_ERROR', message: '服务器内部错误' }), 500)
+    return c.json(buildErrorBody({ code: 'INTERNAL_ERROR', message: '服务器内部错误' }), 500)
   }
 }

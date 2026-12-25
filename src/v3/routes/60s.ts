@@ -3,9 +3,8 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi'
 import type { V3Env } from '../env.ts'
 import { jsonToMarkdown } from '../lib/markdown.ts'
 import { negotiateResponse } from '../lib/negotiate.ts'
-import { withMeta } from '../lib/response.ts'
 import { ErrorSchema } from '../schemas/error.ts'
-import { DailyNewsResponseSchema, fetchImage, getDailyNews } from '../services/60s.ts'
+import { DailyNewsSchema, fetchImage, getDailyNews } from '../services/60s.ts'
 
 const SixtySecondsQuerySchema = z.object({
   date: z.iso.date().optional().openapi({ description: '日期（YYYY-MM-DD），不传则返回最近可用的数据' }),
@@ -26,7 +25,7 @@ const route = createRoute({
       description: '每日 60s 数据',
       content: {
         'application/json': {
-          schema: DailyNewsResponseSchema,
+          schema: DailyNewsSchema,
         },
         'text/plain': {
           schema: z.string(),
@@ -68,14 +67,12 @@ export function register60sRoute(app: OpenAPIHono<V3Env>) {
     return negotiateResponse(c, data, [
       {
         mediaType: 'application/json',
-        render: (data, ctx) => JSON.stringify(withMeta(ctx, data), null, 2),
+        render: (data) => JSON.stringify(data, null, 2),
       },
       {
         mediaType: 'text/plain',
         render: (data) => {
-          const news = data.news
-            .map((item, index) => `${index + 1}. ${typeof item === 'string' ? item : item.title}`)
-            .join('\n')
+          const news = data.news.map((item, index) => `${index + 1}. ${item}`).join('\n')
           const tip = data.tip ? `\n\n【微语】${data.tip}` : ''
           return `每天 60s 读懂世界（${data.date}）\n\n${news}${tip}`
         },

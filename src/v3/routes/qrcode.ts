@@ -5,9 +5,7 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi'
 import type { V3Env } from '../env.ts'
 import { jsonToMarkdown } from '../lib/markdown.ts'
 import { negotiateResponse } from '../lib/negotiate.ts'
-import { withMeta } from '../lib/response.ts'
 import { errorResponse } from '../lib/openapi.ts'
-import { MetaSchema } from '../schemas/common.ts'
 import { generateQrcode, QrDataSchema } from '../services/qrcode.ts'
 
 const QrQuerySchema = z.object({
@@ -24,7 +22,7 @@ const QrQuerySchema = z.object({
     .regex(/^[LMQHlmqh]$/, '纠错级别需为 L/M/Q/H')
     .default('M')
     .openapi({ description: '纠错级别：L/M/Q/H，默认 M' }),
-  type: z.coerce.number().int().min(1).max(40).optional().openapi({ description: '二维码版本号（1-40），可选' }),
+  version: z.coerce.number().int().min(1).max(40).optional().openapi({ description: '二维码版本号（1-40），可选' }),
 })
 
 const route = createRoute({
@@ -39,7 +37,7 @@ const route = createRoute({
       description: '二维码生成结果',
       content: {
         'application/json': {
-          schema: z.object({ data: QrDataSchema, meta: MetaSchema }),
+          schema: QrDataSchema,
         },
         'text/plain': { schema: z.string() },
         'text/markdown': { schema: z.string() },
@@ -53,13 +51,13 @@ const route = createRoute({
 
 export function registerQrcodeRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { text, size, level, type } = c.req.valid('query')
-    const data = generateQrcode(text, size, level, type)
+    const { text, size, level, version } = c.req.valid('query')
+    const data = generateQrcode(text, size, level, version)
 
     return negotiateResponse(c, data, [
       {
         mediaType: 'application/json',
-        render: (value, ctx) => JSON.stringify(withMeta(ctx, value), null, 2),
+        render: (value) => JSON.stringify(value, null, 2),
       },
       { mediaType: 'text/plain', render: (value) => value.base64 },
       {

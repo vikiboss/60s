@@ -9,8 +9,8 @@ const route = createHotRoute('/toutiao', '头条热搜', '获取今日头条实�
 
 export function registerToutiaoRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getToutiaoHot(forceUpdate)
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getToutiaoHot(forceUpdate)).slice(0, limit)
     return respondJson(
       c,
       items,

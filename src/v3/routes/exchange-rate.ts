@@ -14,11 +14,10 @@ const route = createRoute({
   description: '获取以指定货币为基准的实时汇率列表。',
   request: {
     query: CacheQuerySchema.extend({
-      currency: z
+      base: z
         .string()
         .regex(/^[A-Za-z]{3}$/, '货币代码需为 3 位字母')
-        .optional()
-        .openapi({ description: '基准货币代码（ISO 4217），默认 CNY' }),
+        .openapi({ description: '基准货币代码（ISO 4217）' }),
     }),
   },
   responses: {
@@ -29,8 +28,8 @@ const route = createRoute({
 
 export function registerExchangeRateRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { currency, forceUpdate } = c.req.valid('query')
-    const data = await getExchangeRate(currency, forceUpdate)
+    const { base, forceUpdate } = c.req.valid('query')
+    const data = await getExchangeRate(base, forceUpdate)
 
     return respondJson(c, data, {
       text: (value) =>

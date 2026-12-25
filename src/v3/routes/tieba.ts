@@ -9,8 +9,8 @@ const route = createHotRoute('/tieba', '贴吧热议', '获取百度贴吧热门
 
 export function registerTiebaRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { forceUpdate } = c.req.valid('query')
-    const items = await getTiebaHot(forceUpdate)
+    const { forceUpdate, limit } = c.req.valid('query')
+    const items = (await getTiebaHot(forceUpdate)).slice(0, limit)
     return respondJson(
       c,
       items,

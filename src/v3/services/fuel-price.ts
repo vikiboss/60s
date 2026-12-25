@@ -130,8 +130,8 @@ async function fetchFuelPrice(target: (typeof sortedFuelRegions)[number]) {
   }
 }
 
-export function getFuelPrice(region: string, forceUpdate = false) {
-  const target = sortedFuelRegions.find((entry) => entry.region.endsWith(region))
-  if (!target) throw new HTTPException(400, { message: `暂不支持 ${region} 区域查询` })
+export function getFuelPrice(location: string, forceUpdate = false) {
+  const target = sortedFuelRegions.find((entry) => entry.region.endsWith(location))
+  if (!target) throw new HTTPException(400, { message: `暂不支持 ${location} 区域查询` })
   return withCache(`finance:fuel:${target.url}`, CACHE_TTL, () => fetchFuelPrice(target), forceUpdate)
 }

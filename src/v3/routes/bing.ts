@@ -5,13 +5,12 @@ import type { V3Env } from '../env.ts'
 import { jsonToMarkdown } from '../lib/markdown.ts'
 import { negotiateResponse } from '../lib/negotiate.ts'
 import { errorResponse } from '../lib/openapi.ts'
-import { withMeta } from '../lib/response.ts'
-import { CacheQuerySchema, MetaSchema } from '../schemas/common.ts'
-import { BingDailySchema, getBingDaily } from '../services/bing-daily.ts'
+import { CacheQuerySchema } from '../schemas/common.ts'
+import { BingSchema, getBing } from '../services/bing.ts'
 
 const route = createRoute({
   method: 'get',
-  path: '/bing-daily',
+  path: '/bing',
   tags: ['生活服务'],
   summary: '必应每日壁纸',
   description: '获取必应每日壁纸图片及说明。支持通过 format=image 或 format=image-4k 获取默认分辨率或 4K 图片。',
@@ -21,7 +20,7 @@ const route = createRoute({
       description: '必应每日壁纸',
       content: {
         'application/json': {
-          schema: z.object({ data: BingDailySchema, meta: MetaSchema }),
+          schema: BingSchema,
         },
         'text/plain': { schema: z.string() },
         'text/markdown': { schema: z.string() },
@@ -32,15 +31,15 @@ const route = createRoute({
   },
 })
 
-export function registerBingDailyRoute(app: OpenAPIHono<V3Env>) {
+export function registerBingRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
     const { forceUpdate } = c.req.valid('query')
-    const data = await getBingDaily(forceUpdate)
+    const data = await getBing(forceUpdate)
 
     return negotiateResponse(c, data, [
       {
         mediaType: 'application/json',
-        render: (value, ctx) => JSON.stringify(withMeta(ctx, value), null, 2),
+        render: (value) => JSON.stringify(value, null, 2),
       },
       { mediaType: 'text/plain', render: (value) => value.cover },
       { mediaType: 'text/markdown', render: jsonToMarkdown },

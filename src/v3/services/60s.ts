@@ -4,7 +4,6 @@ import { SolarDay } from 'tyme4ts'
 
 import { USER_AGENT } from '../lib/fetch.ts'
 import { DATETIME_FORMAT, dayjs, TZ_SHANGHAI } from '../lib/time.ts'
-import { MetaSchema } from '../schemas/common.ts'
 
 const WEEK_DAYS = ['日', '一', '二', '三', '四', '五', '六'] as const
 const SIXTY_SECONDS_CACHE_TTL = 30 * 60 * 1000
@@ -28,30 +27,16 @@ export const DailyNewsSchema = z
     url: z.string().openapi({ description: '原文链接' }),
     dayOfWeek: z.string().openapi({ description: '星期' }),
     lunarDate: z.string().openapi({ description: '农历日期' }),
-    created: z.string().openapi({ description: '创建时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
-    createdAt: z.number().int().openapi({ description: '创建时间戳（毫秒）' }),
-    updated: z.string().openapi({ description: '更新时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
-    updatedAt: z.number().int().openapi({ description: '更新时间戳（毫秒）' }),
+    updated: z.string().openapi({ description: '数据更新时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
+    updatedAt: z.number().int().openapi({ description: '数据更新时间戳（毫秒）' }),
     apiUpdated: z.string().openapi({ description: '接口更新时间（YYYY-MM-DD HH:mm:ss，上海时间）' }),
     apiUpdatedAt: z.number().int().openapi({ description: '接口更新时间戳（毫秒）' }),
   })
   .openapi('SixtySeconds')
 
-export const DailyNewsResponseSchema = z
-  .object({
-    data: DailyNewsSchema,
-    meta: MetaSchema,
-  })
-  .openapi('SixtySecondsResponse')
-
-interface RawNewsItem {
-  title: string
-  link?: string
-}
-
 interface RawDailyNews {
   date: string
-  news: (string | RawNewsItem)[]
+  news: string[]
   cover: string
   tip: string
   image: string
@@ -64,7 +49,7 @@ interface RawDailyNews {
 
 export interface DailyNews {
   date: string
-  news: (string | { title: string; url: string })[]
+  news: string[]
   cover: string
   tip: string
   image: string
@@ -101,10 +86,7 @@ function normalizeNews(raw: RawDailyNews): DailyNews {
 
   return {
     date: raw.date,
-    news: raw.news.map((item) => {
-      if (typeof item === 'string') return item
-      return item.link ? { title: item.title, url: item.link } : item.title
-    }),
+    news: raw.news,
     cover: raw.cover,
     tip: raw.tip,
     image: raw.image,
@@ -124,7 +106,6 @@ async function fetchRaw(date: string): Promise<RawDailyNews | null> {
   const urls = [
     `https://cdn.jsdmirror.com/gh/vikiboss/60s-static-host@main/static/60s/${date}.json`,
     `https://raw.githubusercontent.com/vikiboss/60s-static-host/main/static/60s/${date}.json`,
-    `https://60s-static.viki.moe/60s/${date}.json`,
   ]
 
   for (const url of urls) {

@@ -62,6 +62,25 @@ curl "https://60s.viki.moe/v2/60s?encoding=image-proxy" --output "$(date +%Y-%m-
 - **毫秒级响应** - 部分接口采取智能缓存策略，用户无感的高速响应体验
 - **开发者友好** - 统一的 API 设计，简洁的参数结构，完善的文档支持
 
+## 🧭 参数命名约定
+
+`/v3` 接口的查询参数遵循统一命名，避免同类含义出现多种写法；必填参数必须显式传入，不预设默认值（例如 `location` 不默认北京）：
+
+| 含义            | 参数                                         | 示例                                                         |
+| --------------- | -------------------------------------------- | ------------------------------------------------------------ |
+| 搜索 / 查询词   | `query`                                      | `/v3/baike?query=西游记`、`/v3/lyric?query=晴天`             |
+| 地点            | `location`                                   | `/v3/weather?location=北京`、`/v3/fuel-price?location=北京`  |
+| 地点消歧        | `city`、`province`                           | `/v3/weather?location=朝阳&province=辽宁`                    |
+| 实体标识        | `id`                                         | `/v3/kfc?id=0`                                               |
+| 领域专用标识    | `url`、`domain`、`ip`、`qq`、`event`、`base` | `/v3/whois?domain=example.com`、`/v3/exchange-rate?base=CNY` |
+| 内容输入        | `text`                                       | `/v3/fanyi?text=hello`、`/v3/qrcode?text=hello`              |
+| 列表 / 榜单变体 | `type`                                       | `/v3/baidu?type=hot`、`/v3/douban?type=movie`                |
+| 时间周期        | `period`                                     | `/v3/it-rank?period=week`                                    |
+| 日期            | `date`                                       | `/v3/60s?date=2026-12-25`                                    |
+| 返回条数        | `limit`                                      | `/v3/weibo?limit=10`                                         |
+| 布尔开关        | 语义化名称，无前缀                           | `all`、`clean`、`forceUpdate`                                |
+| 响应格式        | `format`                                     | `/v3/60s?format=text`                                        |
+
 ## 📚 完整 API 列表与文档
 
 完整 API 文档托管在 [60s-api.apifox.cn](https://60s-api.apifox.cn/)，持续更新中，欢迎贡献。

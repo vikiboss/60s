@@ -4,6 +4,7 @@ interface CacheEntry<T> {
 }
 
 const entries = new Map<string, CacheEntry<unknown>>()
+const inflight = new Map<string, Promise<unknown>>()
 
 export async function withCache<T>(
   key: string,
@@ -17,12 +18,33 @@ export async function withCache<T>(
     return entry.value
   }
 
-  try {
-    const value = await loader()
-    entries.set(key, { value, expiresAt: Date.now() + ttlMs })
-    return value
-  } catch (error) {
-    if (entry) return entry.value
-    throw error
+  if (!forceUpdate) {
+    const pending = inflight.get(key) as Promise<T> | undefined
+    if (pending) return pending
   }
+
+  const loading = (async () => {
+    try {
+      const value = await loader()
+      entries.set(key, { value, expiresAt: Date.now() + ttlMs })
+      return value
+    } catch (error) {
+      if (entry) return entry.value
+      throw error
+    }
+  })()
+
+  if (!forceUpdate) {
+    inflight.set(key, loading)
+    void loading.then(
+      () => {
+        if (inflight.get(key) === loading) inflight.delete(key)
+      },
+      () => {
+        if (inflight.get(key) === loading) inflight.delete(key)
+      },
+    )
+  }
+
+  return loading
 }
