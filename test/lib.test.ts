@@ -7,7 +7,7 @@ import { selectMediaType } from '../src/v3/lib/negotiate.ts'
 import { pickById } from '../src/v3/lib/pick.ts'
 import { buildErrorBody } from '../src/v3/lib/response.ts'
 import { appendValidationExample, formatValidationIssue } from '../src/v3/lib/validation.ts'
-import { formatIsoTime, formatIsoTimeAt, mapLocation, parseSunEvent, toFloat, toInt } from '../src/v3/lib/weather.ts'
+import { formatIsoTime, formatIsoTimeAt, mapLocation, toFloat, toInt } from '../src/v3/lib/weather.ts'
 
 const asIssue = (issue: object) => issue as Parameters<typeof formatValidationIssue>[0]
 
@@ -158,17 +158,6 @@ describe('weather helpers', () => {
     expect(formatIsoTimeAt('20261225120000')).toBe(1798171200000)
     expect(formatIsoTime('')).toBe('')
     expect(formatIsoTimeAt('invalid')).toBe(0)
-  })
-
-  it('builds sunrise and sunset timestamp pairs', () => {
-    expect(parseSunEvent('20261225', '07:12', '17:34')).toEqual({
-      sunrise: '2026-12-25 07:12:00',
-      sunriseAt: 1798153920000,
-      sunriseText: '07:12',
-      sunset: '2026-12-25 17:34:00',
-      sunsetAt: 1798191240000,
-      sunsetText: '17:34',
-    })
   })
 
   it('strips administrative suffixes when mapping locations', () => {

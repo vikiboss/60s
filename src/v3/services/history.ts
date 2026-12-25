@@ -16,8 +16,8 @@ export const HistoryItemSchema = z.object({
 
 export const HistorySchema = z.object({
   date: z.string(),
-  month: z.number().int(),
-  day: z.number().int(),
+  month: z.string(),
+  day: z.string(),
   items: z.array(HistoryItemSchema),
 })
 
@@ -27,7 +27,7 @@ function cleanText(text: string): string {
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
 }
 
-export async function getTodayInHistory(date: string | undefined, forceUpdate = false) {
+export async function getHistory(date: string | undefined, forceUpdate = false) {
   const now = dayjs(date ? `${date}T00:00:00+08:00` : undefined).tz(TZ_SHANGHAI)
   const month = now.format('MM')
   const todayField = now.format('MMDD')
@@ -55,5 +55,5 @@ export async function getTodayInHistory(date: string | undefined, forceUpdate = 
     })
     .toSorted((a, b) => Number(a.year) - Number(b.year))
 
-  return { date: now.format('YYYY-MM-DD'), month: now.month() + 1, day: now.date(), items }
+  return { date: now.format('YYYY-MM-DD'), month: now.format('MM'), day: now.format('DD'), items }
 }

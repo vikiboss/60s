@@ -16,11 +16,11 @@ export const GameSchema = z
     description: z.string(),
     seller: z.string(),
     isFreeNow: z.boolean(),
+    url: z.string(),
     freeStart: z.string().describe('免费开始时间（YYYY-MM-DD HH:mm:ss，上海时间）'),
     freeStartAt: z.number().int().describe('免费开始时间戳（毫秒）'),
     freeEnd: z.string().describe('免费结束时间（YYYY-MM-DD HH:mm:ss，上海时间）'),
     freeEndAt: z.number().int().describe('免费结束时间戳（毫秒）'),
-    url: z.string(),
   })
   .openapi('EpicFreeGame')
 
@@ -75,11 +75,11 @@ async function fetchEpicFreeGames() {
         description: (game.description || '暂无描述').replace('Mystery Game', '神秘游戏'),
         seller: game.seller?.name || '未知发行商',
         isFreeNow: startAt > 0 && now >= startAt && (!endAt || now < endAt),
+        url: slug ? `https://store.epicgames.com/store/zh-CN/p/${slug}` : '',
         freeStart: formatTimestamp(startAt),
         freeStartAt: startAt,
         freeEnd: formatTimestamp(endAt),
         freeEndAt: endAt,
-        url: slug ? `https://store.epicgames.com/store/zh-CN/p/${slug}` : '',
       }
     })
 }

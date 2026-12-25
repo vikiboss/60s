@@ -3,21 +3,28 @@ import { createRoute, type OpenAPIHono, z } from '@hono/zod-openapi'
 import type { V3Env } from '../env.ts'
 import { respondJson } from '../lib/respond.ts'
 import { errorResponse, successResponse } from '../lib/openapi.ts'
-import { getWhois, WhoisSchema } from '../services/whois.ts'
+import { CacheQuerySchema } from '../schemas/common.ts'
+import { getWhois, isValidDomain, WhoisSchema } from '../services/whois.ts'
 
 const route = createRoute({
   method: 'get',
   path: '/whois',
   tags: ['实用工具'],
   summary: 'WHOIS 查询',
-  description: '查询域名 WHOIS / RDAP 注册信息。',
+  description: '查询域名 WHOIS / RDAP 注册信息，优先使用官方 RDAP 并回退 WHOIS，传 forceUpdate=1 可强制刷新。',
   request: {
-    query: z.object({
-      domain: z.string().trim().min(1).openapi({ description: '域名，例如 example.com' }),
+    query: CacheQuerySchema.extend({
+      domain: z
+        .string()
+        .trim()
+        .min(1)
+        .refine(isValidDomain, '域名格式不正确，例如：example.com')
+        .openapi({ description: '域名，例如 example.com（支持中文域名，子域名自动归并为主域名）' }),
     }),
   },
   responses: {
     200: successResponse(WhoisSchema, 'WHOIS 查询结果'),
+    400: errorResponse('参数校验失败'),
     404: errorResponse('域名未找到或未注册'),
     502: errorResponse('WHOIS 查询失败'),
   },
@@ -25,8 +32,8 @@ const route = createRoute({
 
 export function registerWhoisRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
-    const { domain } = c.req.valid('query')
-    const data = await getWhois(domain)
+    const { domain, forceUpdate } = c.req.valid('query')
+    const data = await getWhois(domain, forceUpdate)
 
     return respondJson(c, data, {
       text: (value) =>

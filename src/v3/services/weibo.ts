@@ -9,7 +9,6 @@ const WEIBO_COOKIE =
 
 export const WeiboItemSchema = z.object({
   title: z.string(),
-  hotValue: z.number(),
   url: z.string(),
 })
 
@@ -18,13 +17,11 @@ async function fetchWeibo() {
     'https://m.weibo.cn/api/container/getIndex?containerid=106003type%3D25%26t%3D3%26disable_hot%3D1%26filter_type%3Drealtimehot'
   const body = await fetchJson<any>(api, { headers: { Cookie: WEIBO_COOKIE } })
   const list: any[] = body?.data?.cards?.[0]?.card_group ?? []
-  const hotRegex = /(\d+)/
 
   return list
     .filter((item) => /img_search_\d+/.test(item.pic ?? ''))
     .map((item) => ({
       title: item.desc ?? '',
-      hotValue: Number.parseInt(String(item.desc_extr ?? '').match(hotRegex)?.[1] ?? '0', 10),
       url: `https://s.weibo.com/weibo?q=${encodeURIComponent(item.desc ?? '')}`,
     }))
 }

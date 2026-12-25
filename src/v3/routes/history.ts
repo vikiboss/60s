@@ -4,11 +4,11 @@ import type { V3Env } from '../env.ts'
 import { respondJson } from '../lib/respond.ts'
 import { errorResponse, successResponse } from '../lib/openapi.ts'
 import { CacheQuerySchema } from '../schemas/common.ts'
-import { getTodayInHistory, HistorySchema } from '../services/today-in-history.ts'
+import { getHistory, HistorySchema } from '../services/history.ts'
 
 const route = createRoute({
   method: 'get',
-  path: '/today-in-history',
+  path: '/history',
   tags: ['新闻资讯'],
   summary: '历史上的今天',
   description: '获取指定日期历史上发生的事件。',
@@ -23,10 +23,10 @@ const route = createRoute({
   },
 })
 
-export function registerTodayInHistoryRoute(app: OpenAPIHono<V3Env>) {
+export function registerHistoryRoute(app: OpenAPIHono<V3Env>) {
   app.openapi(route, async (c) => {
     const { date, forceUpdate } = c.req.valid('query')
-    const data = await getTodayInHistory(date, forceUpdate)
+    const data = await getHistory(date, forceUpdate)
 
     return respondJson(c, data, {
       text: (value) =>

@@ -9,13 +9,9 @@ export const ZhihuItemSchema = z.object({
   title: z.string(),
   description: z.string(),
   cover: z.string(),
-  heatText: z.string(),
-  answerCount: z.number().int(),
-  followerCount: z.number().int(),
-  commentCount: z.number().int(),
+  url: z.string(),
   created: z.string(),
   createdAt: z.number().int(),
-  url: z.string(),
 })
 
 async function fetchZhihu() {
@@ -32,13 +28,9 @@ async function fetchZhihu() {
       title: target.title ?? '',
       description: target.excerpt ?? '',
       cover: item.children?.[0]?.thumbnail ?? '',
-      heatText: item.detail_text ?? '',
-      answerCount: target.answer_count ?? 0,
-      followerCount: target.follower_count ?? 0,
-      commentCount: target.comment_count ?? 0,
+      url: targetUrl.replace('api.', 'www.').replace('questions', 'question'),
       created: formatTimestamp(createdAt),
       createdAt,
-      url: targetUrl.replace('api.', 'www.').replace('questions', 'question'),
     }
   })
 }

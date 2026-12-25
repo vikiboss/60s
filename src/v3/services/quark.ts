@@ -10,9 +10,9 @@ export const QuarkItemSchema = z.object({
   title: z.string(),
   description: z.string(),
   cover: z.string(),
+  url: z.string(),
   published: z.string(),
   publishedAt: z.number().int(),
-  url: z.string(),
 })
 
 function normalizeImageUrl(value: unknown): string {
@@ -48,9 +48,9 @@ async function fetchQuark() {
       .replace(/[，；,;。]?(查看)?((更多)|(详情))(>>)?/, '。')
       .replace(/>>/, '。'),
     cover: pickCover(article),
+    url: `https://123.quark.cn/detail?item_id=${article.id}`,
     published: article.publish_time ? dayjs(article.publish_time).tz(TZ_SHANGHAI).format(DATETIME_FORMAT) : '',
     publishedAt: Number(article.publish_time ?? 0) || 0,
-    url: `https://123.quark.cn/detail?item_id=${article.id}`,
   }))
 }
 

@@ -20,6 +20,7 @@ import { registerFanyiRoute } from './routes/fanyi.ts'
 import { registerFuelPriceRoute } from './routes/fuel-price.ts'
 import { registerGoldPriceRoute } from './routes/gold-price.ts'
 import { registerHackerNewsRoute } from './routes/hacker-news.ts'
+import { registerHistoryRoute } from './routes/history.ts'
 import { registerHitokotoRoute } from './routes/hitokoto.ts'
 import { registerIpRoute } from './routes/ip.ts'
 import { registerItNewsRoute } from './routes/it-news.ts'
@@ -33,9 +34,7 @@ import { registerOlympicsRoute } from './routes/olympics.ts'
 import { registerQrcodeRoute } from './routes/qrcode.ts'
 import { registerQuarkRoute } from './routes/quark.ts'
 import { registerTiebaRoute } from './routes/tieba.ts'
-import { registerTodayInHistoryRoute } from './routes/today-in-history.ts'
 import { registerToutiaoRoute } from './routes/toutiao.ts'
-import { registerWeatherForecastRoute } from './routes/weather-forecast.ts'
 import { registerWeatherRoute } from './routes/weather.ts'
 import { registerWeiboRoute } from './routes/weibo.ts'
 import { registerWhoisRoute } from './routes/whois.ts'
@@ -67,6 +66,7 @@ const routeRegistrars = [
   registerFuelPriceRoute,
   registerGoldPriceRoute,
   registerHackerNewsRoute,
+  registerHistoryRoute,
   registerHitokotoRoute,
   registerIpRoute,
   registerItNewsRoute,
@@ -80,9 +80,7 @@ const routeRegistrars = [
   registerQrcodeRoute,
   registerQuarkRoute,
   registerTiebaRoute,
-  registerTodayInHistoryRoute,
   registerToutiaoRoute,
-  registerWeatherForecastRoute,
   registerWeatherRoute,
   registerWeiboRoute,
   registerWhoisRoute,

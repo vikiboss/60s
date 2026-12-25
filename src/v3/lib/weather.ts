@@ -12,15 +12,6 @@ export const LocationSchema = z.object({
   county: z.string(),
 })
 
-export const SunEventSchema = z.object({
-  sunrise: z.string(),
-  sunriseAt: z.number().int(),
-  sunriseText: z.string(),
-  sunset: z.string(),
-  sunsetAt: z.number().int(),
-  sunsetText: z.string(),
-})
-
 export const toInt = (value: unknown) => Number.parseInt(String(value ?? '0'), 10) || 0
 export const toFloat = (value: unknown) => Number.parseFloat(String(value ?? '0')) || 0
 
@@ -40,29 +31,6 @@ export function formatIsoTimeAt(value: string): number {
   const formatted = formatCompactTime(value)
   const parsed = dayjs.tz(formatted, TZ_SHANGHAI)
   return parsed.isValid() ? parsed.valueOf() : 0
-}
-
-function formatSunrise(date: string, time: string) {
-  const normalized = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)} ${time}:00`
-  const parsed = dayjs.tz(normalized, TZ_SHANGHAI)
-  return {
-    sunrise: parsed.format(DATETIME_FORMAT),
-    sunriseAt: parsed.valueOf(),
-    sunriseText: time,
-  }
-}
-
-export function parseSunEvent(date: string, sunrise: string, sunset: string) {
-  const rise = formatSunrise(date, sunrise)
-  const set = formatSunrise(date, sunset)
-  return {
-    sunrise: rise.sunrise,
-    sunriseAt: rise.sunriseAt,
-    sunriseText: sunrise,
-    sunset: set.sunrise,
-    sunsetAt: set.sunriseAt,
-    sunsetText: sunset,
-  }
 }
 
 export interface CityInfo {
@@ -111,7 +79,7 @@ export async function fetchWeatherData(cityInfo: CityInfo) {
   const province = encodeURIComponent(cityInfo.province)
   const city = encodeURIComponent(cityInfo.city)
   const county = cityInfo.county ? encodeURIComponent(cityInfo.county) : ''
-  const url = `https://i.news.qq.com/weather/common?source=pc&weather_type=observe%7Cforecast_1h%7Cforecast_24h%7Cindex%7Calarm%7Climit%7Ctips%7Crise&province=${province}&city=${city}&county=${county}`
+  const url = `https://i.news.qq.com/weather/common?source=pc&weather_type=observe%7Cforecast_1h%7Cforecast_24h%7Cindex%7Calarm%7Climit%7Ctips%7Cair&province=${province}&city=${city}&county=${county}`
   const body = await fetchJson<any>(url, {
     headers: { Referer: 'https://news.qq.com/', Accept: 'application/json' },
   })
@@ -119,19 +87,6 @@ export async function fetchWeatherData(cityInfo: CityInfo) {
   if (body?.status !== 200)
     throw new HTTPException(502, { message: `天气数据获取失败: ${body?.message || '未知错误'}` })
   if (!body?.data?.observe) throw new HTTPException(502, { message: '未获取到天气观测数据' })
-  return body.data as any
-}
-
-export async function fetchAirQuality(cityInfo: CityInfo) {
-  const province = encodeURIComponent(cityInfo.province)
-  const city = encodeURIComponent(cityInfo.city)
-  const url = `https://i.news.qq.com/weather/common?source=pc&weather_type=air%7Crise&province=${province}&city=${city}`
-  const body = await fetchJson<any>(url, {
-    headers: { Referer: 'https://news.qq.com/', Accept: 'application/json' },
-  })
-
-  if (body?.status !== 200)
-    throw new HTTPException(502, { message: `空气质量数据获取失败: ${body?.message || '未知错误'}` })
   return body.data as any
 }
 
