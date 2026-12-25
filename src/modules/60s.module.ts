@@ -42,9 +42,7 @@ class Service60s {
         }
 
         case 'image': {
-          // test image url
-          const response = await fetch(data.image, { method: 'HEAD' })
-          ctx.response.redirect(response.ok ? data.image : `https://60s-static.viki.moe/images/${data.date}.png`)
+          ctx.response.redirect(data.image)
           break
         }
 
@@ -55,7 +53,6 @@ class Service60s {
             response = await Common.tryRepoUrl({
               repo: 'vikiboss/60s-static-host',
               path: `static/images/${data.date}.png`,
-              alternatives: [`https://60s-static.viki.moe/images/${data.date}.png`],
             })
           }
 
@@ -86,10 +83,6 @@ class Service60s {
       repo: 'vikiboss/60s-static-host',
       path: `static/60s/${date}.json`,
       forceUpdate,
-      alternatives: [
-        `https://60s-static.viki.moe/60s/${date}.json`,
-        `https://60s-static-host.vercel.app/60s/${date}.json`,
-      ],
     })
 
     if (!response || !response.ok) return null
