@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
-import { readFile } from 'node:fs/promises'
 
 import { buildApiInfo, renderApiInfoHtml } from './api-info.ts'
 import { config } from './config.ts'
+import skillMd from './skill-md.json' with { type: 'json' }
 import { createV2App } from './v2/app.ts'
 import { createV3App, handleV3Error } from './v3/app.ts'
 import { selectMediaType } from './v3/lib/negotiate.ts'
@@ -17,14 +17,7 @@ export function createApp() {
   })
   app.get('/health', (c) => c.text('ok'))
   app.get('/favicon.ico', (c) => c.redirect('https://image.viki.moe/share/60s.png'))
-  app.get('/skill.md', async (c) => {
-    try {
-      const content = await readFile(new URL('../skills/60s/SKILL.md', import.meta.url), 'utf8')
-      return c.body(content, 200, { 'Content-Type': 'text/markdown; charset=utf-8' })
-    } catch {
-      return c.redirect(config.skillRaw)
-    }
-  })
+  app.get('/skill.md', (c) => c.body(skillMd.content, 200, { 'Content-Type': 'text/markdown; charset=utf-8' }))
 
   app.route('/v3', createV3App())
   app.route('/v2', createV2App())
