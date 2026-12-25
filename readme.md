@@ -13,7 +13,9 @@
 
 把下面这段话发给 AI，让它读取 `/skill.md` 并帮你接入：
 
-> 请阅读 https://60s.viki.moe/skill.md，帮我接入 60s API。
+```txt
+请阅读 https://60s.viki.moe/skill.md, 帮我接入 60s API。
+```
 
 自托管实例可将地址替换为 `http://localhost:4399/skill.md`。
 
