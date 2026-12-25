@@ -13,6 +13,7 @@ description: 60s API 使用指南。通过 /v3 接口获取每日资讯、热搜
 - 自托管实例：`http://localhost:4399`（以实际部署地址为准）
 - OpenAPI：`{baseUrl}/v3/openapi.json`
 - 调试文档：`{baseUrl}/v3/docs`
+- 认证：无需鉴权，所有接口均为只读 GET
 
 ## 功能列表
 
