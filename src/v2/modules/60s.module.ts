@@ -20,8 +20,7 @@ class Service60s {
       const data = await this.#fetch(ctx.query('date'), forceUpdate)
 
       if (ctx.encoding === 'image') {
-        const response = await fetch(data.image, { method: 'HEAD' })
-        return ctx.redirect(response.ok ? data.image : `https://60s-static.viki.moe/images/${data.date}.png`)
+        return ctx.redirect(data.image)
       }
 
       if (ctx.encoding === 'image-proxy') {
@@ -31,7 +30,6 @@ class Service60s {
           response = await Common.tryRepoUrl({
             repo: 'vikiboss/60s-static-host',
             path: `static/images/${data.date}.png`,
-            alternatives: [`https://60s-static.viki.moe/images/${data.date}.png`],
           })
         }
 
@@ -68,10 +66,6 @@ class Service60s {
       repo: 'vikiboss/60s-static-host',
       path: `static/60s/${date}.json`,
       forceUpdate,
-      alternatives: [
-        `https://60s-static.viki.moe/60s/${date}.json`,
-        `https://60s-static-host.vercel.app/60s/${date}.json`,
-      ],
     })
 
     if (!response || !response.ok) return null
