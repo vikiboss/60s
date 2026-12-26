@@ -1,7 +1,7 @@
 # ⏰ 60s API
 
 > [!CAUTION]
-> `/v3` 是当前版本，`/v2` 已停止维护，将于 `2027-07-01` 停止服务，请尽快迁移至 `/v3`。
+> `/v3` 是新版本，`/v2` 已停止维护，将于 `2027-07-01` 移除，请尽快迁移至 `/v3`。
 
 > [!IMPORTANT]
 > 公共实例 `https://60s.viki.moe` 部署在 Cloudflare Workers，请求额度有限，仅供开发调试，生产环境建议自行 [部署到 Worker](#cloudflare-workers) 或者在本地 [使用 Docker 部署](#docker)。
