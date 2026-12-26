@@ -23,14 +23,14 @@ function parseAccept(header: string): MediaRange[] {
     .split(',')
     .map((part, index): MediaRange | undefined => {
       const [rawType, ...params] = part.trim().split(';')
-      const [type, subtype] = (rawType || '').toLowerCase().split('/')
+      const [type, subtype] = (rawType || '').trim().toLowerCase().split('/')
 
       if (!type || !subtype) return undefined
 
       let q = 1
       for (const param of params) {
         const [key, value] = param.trim().split('=')
-        if (key === 'q') q = Number.parseFloat(value || '')
+        if (key.toLowerCase() === 'q') q = Number.parseFloat(value || '')
       }
 
       return { type, subtype, q: Number.isFinite(q) ? q : 0, index }
