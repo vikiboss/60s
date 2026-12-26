@@ -6,6 +6,7 @@ export const config = {
   author: 'Viki <hi@viki.moe>',
   github: 'https://github.com/vikiboss/60s',
   skill: '/skill.md',
+  skillsRepo: 'https://github.com/vikiboss/60s-skills',
   docs: 'https://60s-api.apifox.cn/',
   debug: !!process.env.DEBUG,
   overseas_first: !!process.env.OVERSEAS_FIRST,

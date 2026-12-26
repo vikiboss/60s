@@ -78,6 +78,11 @@ description: 60s API 使用指南。通过 /v3 接口获取每日资讯、热搜
 - 翻译支持语言列表：`/v3/static/fanyi-langs`
 - 奥运会赛事列表：`/v3/static/olympics-events`
 
+## Skill 版本
+
+- `/skill.md`（本文件）：服务内置的单文件 Skill，覆盖全部 `/v3` 接口，适合快速接入。
+- [60s-skills](https://github.com/vikiboss/60s-skills)：独立的多 Skill 仓库，按新闻、热搜、天气、工具等场景拆分，适合按需加载和控制上下文。
+
 ## 从 v2 迁移
 
 `/v2` 已停止维护，将于 2027-07-01 停止服务，请迁移到 `/v3`。`/v2` 的响应会附带 `Deprecation`、`Sunset`、`Link` 提示头。

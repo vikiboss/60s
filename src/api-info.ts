@@ -12,6 +12,7 @@ export function buildApiInfo() {
       docs: config.docs,
       github: config.github,
       skill: config.skill,
+      skillsRepo: config.skillsRepo,
       userGroup: config.group,
       groupLink: config.groupLink,
     },
@@ -33,6 +34,7 @@ export function buildApiInfo() {
     entrypoints: {
       apifox: config.docs,
       skill: config.skill,
+      skillsRepo: config.skillsRepo,
       openapiDocs: '/v3/docs',
       openapiJson: '/v3/openapi.json',
       rss: '/v3/60s/rss',
@@ -78,7 +80,8 @@ function escapeHtml(value: string) {
 export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin: string) {
   const entrypointLabels: Record<string, string> = {
     apifox: '在线文档',
-    skill: 'AI Skill',
+    skill: '内置 AI Skill（/skill.md）',
+    skillsRepo: '多 Skill 仓库（60s-skills）',
     openapiDocs: '调试面板',
     openapiJson: 'OpenAPI',
     rss: '每日 60s RSS',
@@ -160,6 +163,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       <ul class="link-list">
         ${entrypoints}
       </ul>
+      <p class="muted">内置 <code>/skill.md</code> 是单文件完整指南，适合快速接入；独立 <a href="${escapeHtml(info.links.skillsRepo)}">60s-skills</a> 仓库按领域拆分多个 Skill，适合按需加载和控制上下文。</p>
       <h2>版本</h2>
       <ul>
         ${versions}

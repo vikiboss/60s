@@ -18,6 +18,11 @@
 请阅读 https://60s.viki.moe/skill.md, 帮我接入 60s API。
 ```
 
+除内置的 `/skill.md` 外，也可以使用独立的 [60s-skills](https://github.com/vikiboss/60s-skills) 仓库：
+
+- **内置 `/skill.md`**：随服务提供的单文件完整指南，覆盖全部 `/v3` 接口，适合快速接入和作为 v2 迁移参考。
+- **独立 `60s-skills` 仓库**：按新闻、热搜、天气、工具等场景拆分多个 Skill，适合按需加载、减少上下文占用。
+
 ## ✨ 功能概览
 
 - **每日资讯**：每天 60 秒读懂世界（JSON / 文本 / Markdown / PNG、RSS）、AI 资讯、IT 资讯、历史上的今天。
@@ -82,6 +87,7 @@ pnpm run cf:deploy
 - 调试面板：https://60s.viki.moe/v3/docs
 - OpenAPI JSON：https://60s.viki.moe/v3/openapi.json
 - AI Skill：https://60s.viki.moe/skill.md
+- 60s Skills 仓库：https://github.com/vikiboss/60s-skills
 - 在线文档：https://60s-api.apifox.cn/
 - 60s RSS：https://60s.viki.moe/v3/60s/rss
 
