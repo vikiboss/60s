@@ -1,23 +1,22 @@
 # ⏰ 60s API
 
+> [!CAUTION]
+> `/v3` 是当前版本，`/v2` 已停止维护，将于 `2027-07-01` 停止服务，请尽快迁移至 `/v3`。
+
 > [!IMPORTANT]
-> 公共实例 `https://60s.viki.moe` 部署在 Cloudflare Workers，每日请求额度有限，仅供开发调试；生产环境建议自行部署。
+> 公共实例 `https://60s.viki.moe` 部署在 Cloudflare Workers，请求额度有限，仅供开发调试，生产环境建议自行 [部署到 Worker](#cloudflare-workers) 或者在本地 [使用 Docker 部署](#docker)。
 
 [![GitHub](https://img.shields.io/github/v/release/vikiboss/60s?label=GitHub)](https://github.com/vikiboss/60s) [![Docker](https://img.shields.io/docker/v/vikiboss/60s?style=flat&label=Docker)](https://hub.docker.com/r/vikiboss/60s) ![Node.js](https://img.shields.io/badge/Node.js-6DA55F?logo=node.js&logoColor=white) [![群](https://img.shields.io/badge/%E4%BC%81%E9%B9%85%E7%BE%A4-595941841-ff69b4)](https://qm.qq.com/q/RpJXzgfAMG)
 
 一系列高质量、开源、可靠的开放 API，帮你快速获取每日资讯、热搜榜单、生活服务和实用工具数据。项目基于 [Hono v5](https://hono.dev/) 构建，支持 Node.js、Docker 和 Cloudflare Workers 部署。
 
-`/v3` 是当前维护的 API；`/v2` 已停止维护，将于 2027-07-01 停止服务，请尽快迁移至 `/v3`（迁移指南见 `/skill.md`）。
-
 ## 🤖 用 AI 快速开始
 
-把下面这段话发给 AI，让它读取 `/skill.md` 并帮你接入：
+把下面这段话发给 AI Agent，让它帮你接入、迁移或者升级 60s API：
 
 ```txt
 请阅读 https://60s.viki.moe/skill.md, 帮我接入 60s API。
 ```
-
-自托管实例可将地址替换为 `http://localhost:4399/skill.md`。
 
 ## ✨ 功能概览
 
