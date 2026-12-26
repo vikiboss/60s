@@ -4,7 +4,7 @@
 > `/v3` 是新版本，`/v2` 已停止维护，将于 `2027-07-01` 移除，请尽快迁移至 `/v3`。
 
 > [!IMPORTANT]
-> 公共实例 `https://60s.viki.moe` 部署在 Cloudflare Workers，请求额度有限，仅供开发调试，生产环境建议自行 [部署到 Worker](#cloudflare-workers) 或者在本地 [使用 Docker 部署](#docker)。
+> 官方公共实例 `https://60s.viki.moe` 有**极其严格的速率限制和滥用检测**，仅适合开发调试，请勿用于生产环境或高频请求；生产环境请自行 [部署到 Worker](#cloudflare-workers) 或在本地 [使用 Docker 部署](#docker)。
 
 [![GitHub](https://img.shields.io/github/v/release/vikiboss/60s?label=GitHub)](https://github.com/vikiboss/60s) [![Docker](https://img.shields.io/docker/v/vikiboss/60s?style=flat&label=Docker)](https://hub.docker.com/r/vikiboss/60s) ![Node.js](https://img.shields.io/badge/Node.js-6DA55F?logo=node.js&logoColor=white) [![群](https://img.shields.io/badge/%E4%BC%81%E9%B9%85%E7%BE%A4-595941841-ff69b4)](https://qm.qq.com/q/RpJXzgfAMG)
 

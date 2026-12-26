@@ -9,6 +9,9 @@ description: 60s API 使用指南。通过 /v3 接口获取每日资讯、热搜
 
 60s API 提供新闻资讯、热搜榜单、生活服务、实用工具和趣味内容等 GET 接口。接口位于 `/v3` 下，默认返回 JSON，并支持通过 `format` 参数或 `Accept` 请求头选择 `json`、`text`、`markdown`，部分接口支持图片等特殊格式。
 
+> [!WARNING]
+> 官方公共实例 `https://60s.viki.moe` 有**极其严格的速率限制和滥用检测**，仅适合开发调试。生产环境或高频调用请自行部署 60s API：https://github.com/vikiboss/60s
+
 - 公共实例：`https://60s.viki.moe`
 - 自托管实例：`http://localhost:4399`（以实际部署地址为准）
 - OpenAPI：`{baseUrl}/v3/openapi.json`
@@ -116,4 +119,4 @@ curl "https://60s.viki.moe/v3/60s?format=image" -o 60s.png
 - 仅使用 `/v3` 接口；`/v2` 已停止维护，将于 2027-07-01 停止服务。
 - 不要凭本文件猜参数名或响应字段，调用前先读取 OpenAPI。
 - 支持缓存的接口可通过 `forceUpdate=1` 强制刷新，具体以 OpenAPI 为准。
-- 公共实例有请求额度限制，生产环境建议自托管。
+- 官方公共实例有极其严格的速率限制和滥用检测，仅适合开发调试；生产环境请自行部署（https://github.com/vikiboss/60s）。
