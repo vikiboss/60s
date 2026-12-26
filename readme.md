@@ -68,7 +68,9 @@ docker run -d \
 
 ### Cloudflare Workers
 
-仓库已预置 Workers 配置，也可以 Fork 后在 Cloudflare 中通过 GitHub 直接部署。命令行部署：
+仓库已预置 Workers 配置，可以 Fork 后在 Cloudflare 中通过 GitHub 直接部署。
+
+当然，也可以在 clone 到本地后通过命令行部署：
 
 ```bash
 pnpm install
