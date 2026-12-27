@@ -61,6 +61,11 @@ describe('selectMediaType', () => {
     expect(selectMediaType('text/plain;q=0, application/json;q=0.8', available)).toBe('application/json')
   })
 
+  it('honors Accept weights with whitespace before the semicolon or an uppercase Q', () => {
+    expect(selectMediaType('text/plain ; q=0.9, application/json;q=0.5', available)).toBe('text/plain')
+    expect(selectMediaType('text/plain;Q=0, application/json;q=0.5', available)).toBe('application/json')
+  })
+
   it('returns undefined when nothing is acceptable', () => {
     expect(selectMediaType('image/png', available)).toBeUndefined()
     expect(selectMediaType('application/json', [])).toBeUndefined()
