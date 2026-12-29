@@ -5,7 +5,7 @@ import { config, V2_DEPRECATION } from './config.ts'
 export function buildApiInfo() {
   return {
     name: '60s API',
-    description: '提供新闻资讯、热搜榜单、生活工具等聚合 API 服务。',
+    description: '提供新闻资讯、榜单热搜、生活工具等 API 服务。',
     version: pkg.version,
     author: config.author,
     links: {
@@ -17,26 +17,26 @@ export function buildApiInfo() {
       groupLink: config.groupLink,
     },
     formats: {
-      available: ['json', 'text', 'markdown'],
-      default: 'json',
-      usage: '支持通过以下两种方式指定响应格式',
+      available: ['JSON', '文本', 'Markdown'],
+      default: 'JSON',
+      usage: '可以通过以下两种方式指定响应格式',
       accept: {
-        json: 'Accept: application/json',
-        text: 'Accept: text/plain',
-        markdown: 'Accept: text/markdown',
+        json: 'application/json',
+        text: 'text/plain',
+        markdown: 'text/markdown',
       },
       format: {
-        json: '/v3/60s?format=json',
-        text: '/v3/60s?format=text',
-        markdown: '/v3/60s?format=markdown',
+        json: '?format=json',
+        text: '?format=text',
+        markdown: '?format=markdown',
       },
     },
     entrypoints: {
       apifox: config.docs,
-      skill: config.skill,
-      skillsRepo: config.skillsRepo,
       openapiDocs: '/v3/docs',
       openapiJson: '/v3/openapi.json',
+      skill: config.skill,
+      skillsRepo: config.skillsRepo,
       rss: '/v3/60s/rss',
     },
     updated: {
@@ -80,8 +80,8 @@ function escapeHtml(value: string) {
 export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin: string) {
   const entrypointLabels: Record<string, string> = {
     apifox: '在线文档',
-    skill: '内置 AI Skill（/skill.md）',
-    skillsRepo: '多 Skill 仓库（60s-skills）',
+    skill: '内置 Skill',
+    skillsRepo: '多 Skill 仓库',
     openapiDocs: '调试面板',
     openapiJson: 'OpenAPI',
     rss: '每日 60s RSS',
@@ -163,7 +163,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       <ul class="link-list">
         ${entrypoints}
       </ul>
-      <p class="muted">内置 <code>/skill.md</code> 是单文件完整指南，适合快速接入；独立 <a href="${escapeHtml(info.links.skillsRepo)}">60s-skills</a> 仓库按领域拆分多个 Skill，适合按需加载和控制上下文。</p>
+      <p class="muted">内置 <code>/skill.md</code> 是单文件完整指南，适合快速接入。独立 <a href="${escapeHtml(info.links.skillsRepo)}">60s-skills</a> 按领域拆分多 Skill，适合按需加载。</p>
       <h2>版本</h2>
       <ul>
         ${versions}
@@ -171,27 +171,27 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       <h2>核心 API 用法</h2>
       <p>每天六十秒看世界新闻，支持多种格式：</p>
       <ul>
-        <li>文本：<a href="${escapeHtml(info.formats.format.text)}"><code>${escapeHtml(info.formats.format.text)}</code></a></li>
-        <li>Markdown：<a href="${escapeHtml(info.formats.format.markdown)}"><code>${escapeHtml(info.formats.format.markdown)}</code></a></li>
-        <li>JSON：<a href="${escapeHtml(info.formats.format.json)}"><code>${escapeHtml(info.formats.format.json)}</code></a></li>
+        <li>JSON：<a href="/v3/60s${escapeHtml(info.formats.format.json)}"><code>/v3/60s${escapeHtml(info.formats.format.json)}</code></a></li>
+        <li>文本：<a href="/v3/60s${escapeHtml(info.formats.format.text)}"><code>/v3/60s${escapeHtml(info.formats.format.text)}</code></a></li>
         <li>图片：<a href="/v3/60s?format=image"><code>/v3/60s?format=image</code></a></li>
+        <li>Markdown：<a href="/v3/60s${escapeHtml(info.formats.format.markdown)}"><code>/v3/60s${escapeHtml(info.formats.format.markdown)}</code></a></li>
       </ul>
       <h2>响应格式</h2>
-      <p>除特殊说明外，所有 API 支持 ${info.formats.available.map((format) => `<code>${escapeHtml(format)}</code>`).join(' / ')}，默认 <code>${escapeHtml(info.formats.default)}</code>。</p>
+      <p>除特殊说明外，所有 API 均支持 ${info.formats.available.map((format) => `${escapeHtml(format)}`).join('、')} 三种格式，默认响应 ${escapeHtml(info.formats.default)}。</p>
       <p class="muted">${escapeHtml(info.formats.usage)}：</p>
       <ul>
         <li>
-          <code>Accept</code> 请求头（推荐）
+          <code>Accept</code> 请求头
           <ul>
-            <li>JSON: 不填或者设置为 <code>${escapeHtml(info.formats.accept.json)}</code></li>
+            <li>JSON: 留空或 <code>${escapeHtml(info.formats.accept.json)}</code></li>
             <li>文本: <code>${escapeHtml(info.formats.accept.text)}</code></li>
             <li>Markdown: <code>${escapeHtml(info.formats.accept.markdown)}</code></li>
           </ul>
         </li>
         <li>
-          <code>format</code> 查询参数（备选方案）
+          <code>format</code> 查询参数
           <ul>
-            <li>JSON: 不填或者设置为 <code>${escapeHtml(info.formats.format.json)}</code></li>
+            <li>JSON: 留空或 <code>${escapeHtml(info.formats.format.json)}</code></li>
             <li>文本: <code>${escapeHtml(info.formats.format.text)}</code></li>
             <li>Markdown: <code>${escapeHtml(info.formats.format.markdown)}</code></li>
           </ul>
@@ -201,7 +201,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       <ul class="link-list">
         <li><a href="${escapeHtml(info.links.github)}">GitHub</a></li>
         <li><a href="${escapeHtml(info.links.github)}/issues">反馈问题</a></li>
-        <li><a href="${escapeHtml(info.links.groupLink)}">加入群聊</a></li>
+        <li><a href="${escapeHtml(info.links.groupLink)}">加入群聊 (${info.links.userGroup})</a></li>
       </ul>
     </main>
   </body>

@@ -7,7 +7,7 @@ export const config = {
   github: 'https://github.com/vikiboss/60s',
   skill: '/skill.md',
   skillsRepo: 'https://github.com/vikiboss/60s-skills',
-  docs: 'https://60s-api.apifox.cn/',
+  docs: 'https://60s-api.apifox.cn',
   debug: !!process.env.DEBUG,
   overseas_first: !!process.env.OVERSEAS_FIRST,
   encodingParamName: process.env.ENCODING_PARAM_NAME || 'encoding',
