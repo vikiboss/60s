@@ -88,7 +88,7 @@ pnpm run cf:deploy
 - OpenAPI JSON：https://60s.viki.moe/v3/openapi.json
 - AI Skill：https://60s.viki.moe/skill.md
 - 60s Skills 仓库：https://github.com/vikiboss/60s-skills
-- 在线文档：https://60s-api.apifox.cn/
+- 在线文档：https://60s-api.apifox.cn
 - 60s RSS：https://60s.viki.moe/v3/60s/rss
 
 ## 🤝 社区与支持
