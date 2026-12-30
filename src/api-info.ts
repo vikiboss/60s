@@ -1,5 +1,6 @@
 import pkg from '../package.json' with { type: 'json' }
 
+import { sponsorSection } from './sponsors.ts'
 import { config, V2_DEPRECATION } from './config.ts'
 
 export function buildApiInfo() {
@@ -129,10 +130,29 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       .quick-start button:active { background: #cbd5e1; }
       .quick-start button:focus-visible { outline: 2px solid #374151; outline-offset: 2px; }
       .quick-start button[data-copied='true'] { background: #374151; color: #fff; }
+      .banner { position: relative; display: flex; margin: 22px 0; }
+      .banner:empty, .banner [hidden], #sponsor-list:empty { display: none; }
+      #sponsor-pinned { margin-top: 0; }
+      .banner a { position: relative; flex: 1; min-width: 0; aspect-ratio: 6 / 1; overflow: hidden; border-radius: 8px; }
+      .sponsor-badge { position: absolute; top: 6%; right: 2.5%; padding: 0 7px; border-radius: 5px; background: #374151; color: #fff; font-size: 11px; line-height: 20px; pointer-events: none; }
+      .banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      .banner-fallback { position: absolute; inset: 0; padding: 0 56px 0 14px; background: #f3f4f6; font-size: 14px; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .banner-dots { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; }
+      .banner-dots::before { content: ''; position: absolute; inset: 5px 0; border-radius: 999px; background: #ffffffb3; pointer-events: none; }
+      .banner-dots button { position: relative; display: grid; place-items: center; border: 0; background: none; padding: 0; width: 16px; height: 24px; cursor: pointer; }
+      .banner-dots button::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #aebdcf; }
+      .banner-dots button[aria-current="true"]::after, .banner-dots button:hover::after { background: #506f9e; }
+      .sponsors { margin-top: 28px; border-top: 1px solid #edf0f5; padding-top: 16px; }
+      .sponsors h2 { display: inline; margin: 0; font-size: 15px; }
+      .sponsors > a { float: right; }
+      .sponsors li { margin: 0; }
+      .sponsors a { color: #506f9e; }
+      .sponsors a:hover, .sponsors a:focus-visible { color: #2563eb; }
     </style>
   </head>
   <body>
     <main>
+      <div class="banner" id="sponsor-pinned" aria-label="置顶赞助" role="group"></div>
       <h1>${escapeHtml(info.name)}</h1>
       <p>${escapeHtml(info.description)}</p>
       <p class="muted">当前版本 ${escapeHtml(info.version)}，更新于 ${escapeHtml(info.updated.text)}</p>
@@ -164,6 +184,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
         ${entrypoints}
       </ul>
       <p class="muted">内置 <code>/skill.md</code> 是单文件完整指南，适合快速接入。独立 <a href="${escapeHtml(info.links.skillsRepo)}">60s-skills</a> 按领域拆分多 Skill，适合按需加载。</p>
+      <div class="banner" id="sponsor-banner" aria-label="赞助横幅" role="group"></div>
       <h2>版本</h2>
       <ul>
         ${versions}
@@ -203,6 +224,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
         <li><a href="${escapeHtml(info.links.github)}/issues">反馈问题</a></li>
         <li><a href="${escapeHtml(info.links.groupLink)}">加入群聊 (${info.links.userGroup})</a></li>
       </ul>
+      ${sponsorSection}
     </main>
   </body>
 </html>`
