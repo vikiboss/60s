@@ -1,4 +1,4 @@
-import { boundary, placementLimits, slotMs } from './sponsor-schedule.ts'
+import { boundary, placementLimits, slideMs, slotMs } from './sponsor-schedule.ts'
 
 export const sponsorSection = `
       <section class="sponsors muted">
@@ -40,6 +40,7 @@ export const sponsorSection = `
           let started
           let timer
           let visible = false
+          let transition
           const dots = document.createElement('div')
           dots.className = 'banner-dots'
 
@@ -51,19 +52,47 @@ export const sponsorSection = `
           }
           function sync() {
             pause()
-            if (entries.length < 2 || !visible || document.hidden || reducedMotion.matches ||
+            if (reducedMotion.matches) finishSlide()
+            if (transition || entries.length < 2 || !visible || document.hidden || reducedMotion.matches ||
                 root.matches(':hover, :focus-within')) return
             started = performance.now()
             timer = setTimeout(() => show((index + 1) % entries.length), remaining)
           }
-          function show(next) {
+          function finishSlide() {
+            if (!transition) return
+            const { outgoing, exit, enter } = transition
+            enter.onfinish = null
+            exit.cancel()
+            enter.cancel()
+            outgoing.hidden = true
+            outgoing.inert = false
+            transition = undefined
+          }
+          function show(next, animate = true) {
+            if (animate && next === index) return
             pause()
+            finishSlide()
+            const previous = index
             index = next
             remaining = slotMs
             entries.forEach(({ link }, i) => {
               link.hidden = i !== index
               dots.children[i].setAttribute('aria-current', String(i === index))
             })
+            if (animate && !reducedMotion.matches) {
+              const outgoing = entries[previous].link
+              const incoming = entries[index].link
+              outgoing.inert = true
+              outgoing.hidden = false
+              const options = { duration: ${slideMs}, easing: 'ease-out', fill: 'both' }
+              const exit = outgoing.animate({ transform: ['translateX(0)', 'translateX(-100%)'] }, options)
+              const enter = incoming.animate({ transform: ['translateX(100%)', 'translateX(0)'] }, options)
+              transition = { outgoing, exit, enter }
+              enter.onfinish = () => {
+                finishSlide()
+                sync()
+              }
+            }
             sync()
           }
           const observer = new IntersectionObserver(records => {
@@ -81,6 +110,7 @@ export const sponsorSection = `
             if (active.length === candidates.length && active.every((item, i) => item === candidates[i])) return
             candidates = active
             pause()
+            finishSlide()
             entries = shuffle([...active]).slice(0, ${placementLimits.banner})
             dots.replaceChildren()
             root.replaceChildren()
@@ -95,7 +125,7 @@ export const sponsorSection = `
               if (image && !image.src) image.src = image.dataset.src
             })
             if (entries.length > 1) root.append(dots)
-            if (entries.length) show(0)
+            if (entries.length) show(0, false)
           }
         }
 

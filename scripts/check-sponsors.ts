@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { analyzePlacement, boundary, placementLimits, slotMs, type Booking } from '../src/sponsor-schedule.ts'
+import { analyzePlacement, boundary, placementLimits, slideMs, slotMs, type Booking } from '../src/sponsor-schedule.ts'
 
 const path = process.argv[2]
 if (!path) throw new Error('用法：pnpm sponsors:check <sponsors.json>')
@@ -42,7 +42,7 @@ for (const [type, bookings] of groups) {
       id,
       平均理论份额: ((100 * t.shareMs) / t.duration).toFixed(1) + '%',
       同时在投峰值: t.peak,
-      最长首轮等待秒数: ((t.peak - 1) * slotMs) / 1000,
+      最长首轮等待秒数: ((t.peak - 1) * (slotMs + slideMs)) / 1000,
     })),
   )
   for (const { start, end, ids } of conflicts) {

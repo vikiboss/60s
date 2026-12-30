@@ -133,6 +133,12 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       .banner { position: relative; display: flex; margin: 22px 0; }
       .banner:empty, .banner [hidden], #sponsor-list:empty { display: none; }
       #sponsor-pinned { margin-top: 0; }
+      #sponsor-banner { overflow: clip; border-radius: 8px; }
+      #sponsor-banner a[inert] { position: absolute; inset: 0; }
+      #sponsor-banner a:focus-visible { outline-offset: -3px; }
+      @media (prefers-reduced-motion: no-preference) {
+        .banner-dots button::after { transition: background-color 150ms ease-out; }
+      }
       .banner a { position: relative; flex: 1; min-width: 0; aspect-ratio: 6 / 1; overflow: hidden; border-radius: 8px; }
       .sponsor-badge { position: absolute; top: 6%; right: 2.5%; padding: 0 7px; border-radius: 5px; background: #374151; color: #fff; font-size: 11px; line-height: 20px; pointer-events: none; }
       .banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

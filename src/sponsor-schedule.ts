@@ -1,4 +1,5 @@
 export const slotMs = 3000
+export const slideMs = 250
 export const placementLimits = { pinned: 1, banner: 3 } as const
 
 // Also embedded in the homepage module. Keep this function self-contained.
