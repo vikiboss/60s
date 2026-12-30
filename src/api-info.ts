@@ -133,6 +133,7 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       .banner { position: relative; display: flex; margin: 22px 0; }
       .banner:empty, .banner [hidden], #sponsor-list:empty { display: none; }
       #sponsor-pinned { margin-top: 0; }
+      body:has(#sponsor-pinned > a) { margin-top: 20px; }
       #sponsor-banner { overflow: clip; border-radius: 8px; }
       #sponsor-banner a[inert] { position: absolute; inset: 0; }
       #sponsor-banner a:focus-visible { outline-offset: -3px; }
