@@ -130,7 +130,7 @@ export const sponsorSection = `
               }
             }
             updateBanner(groups.banner)
-            const rows = [...groups.pinned, ...groups.banner, ...groups.text].map(item => item.row)
+            const rows = [...groups.pinned, ...groups.banner, ...groups.text].map(item => item.row).filter(Boolean)
             if (rows.length !== list.childElementCount || rows.some((row, i) => row !== list.children[i])) {
               list.replaceChildren(...rows)
             }
@@ -166,10 +166,13 @@ export const sponsorSection = `
             link.href = href
             link.target = '_blank'
             link.rel = 'sponsored noopener noreferrer'
-            const row = document.createElement('li')
-            const footerLink = type === 'text' ? link : link.cloneNode()
-            footerLink.textContent = name
-            row.append(footerLink)
+            let row
+            if (type === 'text' || item.isPlaceholder !== true) {
+              row = document.createElement('li')
+              const footerLink = type === 'text' ? link : link.cloneNode()
+              footerLink.textContent = name
+              row.append(footerLink)
+            }
             if (type === 'text') {
               items.push({ id, type, start, end, row })
               continue
