@@ -91,6 +91,10 @@ pnpm run cf:deploy
 - 在线文档：https://60s-api.apifox.cn
 - 60s RSS：https://60s.viki.moe/v3/60s/rss
 
+## ❤️ 赞助与支持
+
+赞助将用于 60s 的运行与维护，展示于官方主站及使用默认赞助源的 Workers、Docker 等自部署实例首页。每 30 天顶部独占 ¥299、中部轮播 ¥99（限 3 家）、底部文字 ¥29，另有 [90 天优惠](docs/sponsors.md)。有意向欢迎加入 [QQ 群 595941841](https://qm.qq.com/q/RpJXzgfAMG) 沟通。
+
 ## 🤝 社区与支持
 
 - GitHub Issues：https://github.com/vikiboss/60s/issues

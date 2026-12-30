@@ -1,3 +1,5 @@
+import { boundary, placementLimits, slotMs } from './sponsor-schedule.ts'
+
 const sponsorsUrl = process.env.SPONSORS_URL || 'https://sponsor.viki.moe/60s/sponsors.json'
 
 // SPONSORS_DEMO=1 pnpm dev
@@ -55,10 +57,10 @@ function demoBanner(title: string, [bg, ink, hill, sun]: string[]) {
 export const sponsorSection = `
       <section class="sponsors muted">
         <a href="mailto:hi@viki.moe?subject=支持%2060s%20运营">支持 60s 运营 ↗</a>
-        <h2>其他赞助</h2>
-        <p>赞助将用于支付 60s 公益 API 的服务器和流量费用。</p>
+        <h2>赞助名单</h2>
+        <p>赞助将用于 60s 公益 API 的基础设施、日常维护和持续开发。</p>
         <ul class="link-list" id="sponsor-list" ${showDemo ? `data-demo="${encodeURIComponent(JSON.stringify(buildDemo()))}"` : `data-source="${encodeURIComponent(sponsorsUrl)}"`}></ul>
-        <p id="sponsor-status" role="status" hidden>暂无其他赞助</p>
+        <p id="sponsor-status" role="status" hidden>暂无赞助</p>
       </section>
       <script type="module">
         const list = document.querySelector('#sponsor-list')
@@ -71,36 +73,127 @@ export const sponsorSection = `
           try { url = new URL(value, source) } catch { return }
           if (url.protocol === 'https:' || (url.protocol === 'http:' && url.origin === location.origin)) return url.href
         }
-        function rotate(slides) {
+        const slotMs = ${slotMs}
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+        const boundary = ${boundary.toString()}
+
+        function shuffle(items) {
+          for (let i = items.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[items[i], items[j]] = [items[j], items[i]]
+          }
+          return items
+        }
+
+        function createPlacement(root) {
+          let candidates = []
+          let entries = []
           let index = 0
+          let remaining = slotMs
+          let started
+          let timer
+          let visible = false
           const dots = document.createElement('div')
           dots.className = 'banner-dots'
-          const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+          function pause() {
+            if (started === undefined) return
+            clearTimeout(timer)
+            remaining = Math.max(0, remaining - (performance.now() - started))
+            started = undefined
+          }
+          function sync() {
+            pause()
+            if (entries.length < 2 || !visible || document.hidden || reducedMotion.matches ||
+                root.matches(':hover, :focus-within')) return
+            started = performance.now()
+            timer = setTimeout(() => show((index + 1) % entries.length), remaining)
+          }
           function show(next) {
-            slides[index].hidden = true
-            dots.children[index].removeAttribute('aria-current')
+            pause()
             index = next
-            slides[index].hidden = false
-            dots.children[index].setAttribute('aria-current', 'true')
+            remaining = slotMs
+            entries.forEach(({ link }, i) => {
+              link.hidden = i !== index
+              dots.children[i].setAttribute('aria-current', String(i === index))
+            })
+            sync()
           }
-          slides.forEach((_, i) => {
-            const dot = document.createElement('button')
-            dot.type = 'button'
-            dot.setAttribute('aria-label', '切换到第 ' + (i + 1) + ' 张赞助横幅')
-            dot.onclick = () => {
-              show(i)
-              clearInterval(timer)
-              timer = setInterval(advance, 3000)
+          const observer = new IntersectionObserver(records => {
+            visible = records[records.length - 1].intersectionRatio >= 0.5
+            sync()
+          }, { threshold: 0.5 })
+          observer.observe(root)
+          document.addEventListener('visibilitychange', sync)
+          reducedMotion.addEventListener('change', sync)
+          for (const event of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) {
+            root.addEventListener(event, () => queueMicrotask(sync), true)
+          }
+
+          return active => {
+            if (active.length === candidates.length && active.every((item, i) => item === candidates[i])) return
+            candidates = active
+            pause()
+            entries = shuffle([...active]).slice(0, ${placementLimits.banner})
+            dots.replaceChildren()
+            root.replaceChildren()
+            entries.forEach(({ link, name }, i) => {
+              const dot = document.createElement('button')
+              dot.type = 'button'
+              dot.setAttribute('aria-label', '查看赞助 · ' + name)
+              dot.onclick = () => show(i)
+              dots.append(dot)
+              root.append(link)
+              const image = link.querySelector('img')
+              if (image && !image.src) image.src = image.dataset.src
+            })
+            if (entries.length > 1) root.append(dots)
+            if (entries.length) show(0)
+          }
+        }
+
+        function schedule(items) {
+          const updateBanner = createPlacement(banner)
+          let timer
+          function refresh() {
+            clearTimeout(timer)
+            const now = Date.now()
+            let next = Infinity
+            const groups = { pinned: [], banner: [], text: [] }
+            const seen = new Set()
+            for (const item of items) {
+              if (now >= item.end) continue
+              if (now < item.start) {
+                next = Math.min(next, item.start)
+                continue
+              }
+              next = Math.min(next, item.end)
+              const key = item.type + ':' + item.id
+              if (seen.has(key)) continue
+              seen.add(key)
+              groups[item.type].push(item)
             }
-            dots.append(dot)
-          })
-          banner.append(dots)
-          show(0)
-          function advance() {
-            if (reducedMotion.matches || document.hidden || banner.matches(':hover') || banner.querySelector('a:focus, button:focus-visible')) return
-            show((index + 1) % slides.length)
+            const top = groups.pinned[0]?.link ?? null
+            if (top !== pinned.firstElementChild) {
+              pinned.replaceChildren()
+              if (top) {
+                pinned.append(top)
+                const image = top.querySelector('img')
+                image.src = image.dataset.src
+              }
+            }
+            updateBanner(groups.banner)
+            const rows = [...groups.pinned, ...groups.banner, ...groups.text].map(item => item.row)
+            if (rows.length !== list.childElementCount || rows.some((row, i) => row !== list.children[i])) {
+              list.replaceChildren(...rows)
+            }
+            status.hidden = rows.length > 0
+            if (Number.isFinite(next)) timer = setTimeout(refresh, Math.min(next - now, 2147483647))
           }
-          let timer = setInterval(advance, 3000)
+          document.addEventListener('visibilitychange', refresh)
+          window.addEventListener('pageshow', refresh)
+          refresh()
         }
         async function fetchSponsors(source) {
           const response = await fetch(source, {
@@ -114,52 +207,49 @@ export const sponsorSection = `
           const source = new URL(decodeURIComponent(encodedSource || ''), location.href)
           const data = demo ? JSON.parse(decodeURIComponent(demo)) : await fetchSponsors(source)
           if (data.version !== 1 || !Array.isArray(data.sponsors)) throw new Error('Invalid sponsor list')
-          const now = Date.now()
-          const slides = []
+          const items = []
           for (const item of data.sponsors) {
             if (!item || typeof item.name !== 'string' || !item.name.trim()) continue
-            if (!(Date.parse(item.start) <= now && now < Date.parse(item.end))) continue
+            const { name, type } = item
+            if (!['pinned', 'banner', 'text'].includes(type)) continue
+            const start = boundary(item.start)
+            const end = boundary(item.end, true)
             const href = safeUrl(item.url, source)
-            if (!href) continue
+            if (!href || !(start < end)) continue
+            const id = typeof item.id === 'string' && item.id.trim() || href
             const link = document.createElement('a')
             link.href = href
             link.target = '_blank'
             link.rel = 'sponsored noopener noreferrer'
-            if (item.type === 'text') {
-              const row = document.createElement('li')
-              link.textContent = item.name
-              row.append(link)
-              list.append(row)
+            const row = document.createElement('li')
+            const footerLink = type === 'text' ? link : link.cloneNode()
+            footerLink.textContent = name
+            row.append(footerLink)
+            if (type === 'text') {
+              items.push({ id, type, start, end, row })
               continue
             }
-            if (item.type !== 'banner' && item.type !== 'pinned') continue
-            if (item.type === 'pinned' && pinned.childElementCount) continue
             const src = demo ? item.image : safeUrl(item.image, source)
             if (!src) continue
             const image = document.createElement('img')
             image.alt = item.name
             image.referrerPolicy = 'no-referrer'
-            image.onerror = () => {
-              const fallback = document.createElement('span')
-              fallback.className = 'banner-fallback'
-              fallback.textContent = item.name
-              image.replaceWith(fallback)
+            const fallback = document.createElement('span')
+            fallback.className = 'banner-fallback'
+            fallback.textContent = name
+            image.hidden = true
+            image.onload = () => {
+              fallback.remove()
+              image.hidden = false
             }
-            image.src = src
+            image.dataset.src = src
             const badge = document.createElement('span')
             badge.className = 'sponsor-badge'
             badge.textContent = '赞助'
-            link.append(image, badge)
-            if (item.type === 'pinned') {
-              pinned.append(link)
-            } else {
-              link.hidden = slides.length > 0
-              slides.push(link)
-              banner.append(link)
-            }
+            link.append(fallback, image, badge)
+            items.push({ id, type, start, end, name, link, row })
           }
-          status.hidden = list.childElementCount > 0
-          if (slides.length > 1) rotate(slides)
+          schedule(items)
         }
         loadSponsors().catch((error) => {
           console.warn('赞助名单加载失败', error)

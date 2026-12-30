@@ -41,6 +41,7 @@
     "start": "PORT=4398 node node.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "sponsors:check": "node scripts/check-sponsors.ts",
     "release": "bumpp",
     "update:awesome-js": "node ./src/v3/scripts/update-awesome-js.ts && prettier --write src/v3/data/awesome-js.json",
     "docker:build": "docker build -t vikiboss/60s .",
