@@ -12,11 +12,11 @@
 - 以上为人民币试运营价格，调价不影响已确认的订单。内容需经审核，拒绝违法、欺诈及恶意推广。展示不代表项目背书。
 - 欢迎加入 [QQ 群 595941841](https://qm.qq.com/q/RpJXzgfAMG) 沟通位置、期望日期和周期，提供名称及 HTTPS 链接。横幅建议使用 1200 × 200 像素图片。
 
-官方主站和使用默认配置的 Workers、Docker、Node.js 实例共享[赞助名单](https://sponsor.viki.moe/60s/sponsors.json)。实际覆盖取决于实例版本与配置。赞助仅在首页展示，不影响 API 响应。
+官方主站和 Workers、Docker、Node.js 自部署实例统一使用[赞助名单](https://sponsor.viki.moe/60s/sponsors.json)。实际覆盖取决于各实例运行的版本。赞助仅在首页展示，不影响 API 响应。
 
 ## 排期检查
 
-首页每次加载从 `SPONSORS_URL` 读取一份静态 JSON。发布前可在本地运行 `pnpm sponsors:check ./sponsors.json`。检查只读本地文件，无需数据库或访问统计。用 `SPONSORS_DEMO=1 pnpm dev` 预览内置样例。
+首页每次加载时读取统一的静态 JSON 名单。发布前可在本地运行 `pnpm sponsors:check ./sponsors.json`。检查只读本地文件，无需数据库或访问统计。
 
 ```json
 {

@@ -1,65 +1,11 @@
 import { boundary, placementLimits, slotMs } from './sponsor-schedule.ts'
 
-const sponsorsUrl = process.env.SPONSORS_URL || 'https://sponsor.viki.moe/60s/sponsors.json'
-
-// SPONSORS_DEMO=1 pnpm dev
-const showDemo = process.env.DEV === '1' && process.env.SPONSORS_DEMO === '1'
-
-function buildDemo() {
-  const period = { start: '2026-01-01T00:00:00+08:00', end: '2030-01-01T00:00:00+08:00' }
-  const sponsors = [
-    {
-      id: 'island',
-      type: 'pinned',
-      name: '小岛云 · 给独立开发者的云空间',
-      colors: ['#eef5fb', '#355878', '#bed9e9', '#f3cd86'],
-    },
-    {
-      id: 'morning',
-      type: 'banner',
-      name: '晨间简报 · 每天一封开源精选',
-      colors: ['#fcf5eb', '#835537', '#f4d7b7', '#e9a46a'],
-    },
-    {
-      id: 'notes',
-      type: 'banner',
-      name: '松间笔记 · 留下阅读时的灵感',
-      colors: ['#eef6f1', '#365f51', '#bcdcca', '#9bc6ac'],
-    },
-    { id: 'paper', type: 'text', name: '纸上周刊' },
-    { id: 'open', type: 'text', name: '开源小站' },
-    { id: 'tea', type: 'text', name: '一杯茶工作室' },
-  ].map(({ colors, ...item }) => ({
-    ...item,
-    ...period,
-    url: `https://example.com/${item.id}`,
-    image: colors ? 'data:image/svg+xml,' + encodeURIComponent(demoBanner(item.name, colors)) : undefined,
-  }))
-  return { version: 1, sponsors }
-}
-
-function demoBanner(title: string, [bg, ink, hill, sun]: string[]) {
-  const [name, tagline] = title.split(' · ')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 600 100">
-    <rect width="600" height="100" fill="${bg}"/>
-    <circle cx="453" cy="42" r="23" fill="${sun}"/>
-    <path fill="#fff" opacity=".9" d="M338 38a10 10 0 0 1 11-10 16 16 0 0 1 30 2 9 9 0 0 1 10 8Z"/>
-    <path fill="${hill}" d="M232 100Q319 78 363 56T469 61T600 41V100Z"/>
-    <path fill="${ink}" opacity=".15" d="M310 100Q410 94 465 64T600 74V100Z"/>
-    <path fill="${ink}" opacity=".16" d="M425 100Q495 65 545 74T600 70V100Z"/>
-    <g font-family="system-ui,sans-serif" fill="${ink}">
-      <text x="24" y="43" font-size="24" font-weight="600">${name}</text>
-      <text x="24" y="74" font-size="18">${tagline}</text>
-    </g>
-  </svg>`
-}
-
 export const sponsorSection = `
       <section class="sponsors muted">
         <a href="mailto:hi@viki.moe?subject=支持%2060s%20运营">支持 60s 运营 ↗</a>
         <h2>赞助名单</h2>
         <p>赞助将用于 60s 公益 API 的基础设施、日常维护和持续开发。</p>
-        <ul class="link-list" id="sponsor-list" ${showDemo ? `data-demo="${encodeURIComponent(JSON.stringify(buildDemo()))}"` : `data-source="${encodeURIComponent(sponsorsUrl)}"`}></ul>
+        <ul class="link-list" id="sponsor-list"></ul>
         <p id="sponsor-status" role="status" hidden>暂无赞助</p>
       </section>
       <script type="module">
@@ -203,9 +149,8 @@ export const sponsorSection = `
           return response.json()
         }
         async function loadSponsors() {
-          const { demo, source: encodedSource } = list.dataset
-          const source = new URL(decodeURIComponent(encodedSource || ''), location.href)
-          const data = demo ? JSON.parse(decodeURIComponent(demo)) : await fetchSponsors(source)
+          const source = new URL('https://sponsor.viki.moe/60s/sponsors.json')
+          const data = await fetchSponsors(source)
           if (data.version !== 1 || !Array.isArray(data.sponsors)) throw new Error('Invalid sponsor list')
           const items = []
           for (const item of data.sponsors) {
@@ -229,7 +174,7 @@ export const sponsorSection = `
               items.push({ id, type, start, end, row })
               continue
             }
-            const src = demo ? item.image : safeUrl(item.image, source)
+            const src = safeUrl(item.image, source)
             if (!src) continue
             const image = document.createElement('img')
             image.alt = item.name

@@ -93,7 +93,7 @@ pnpm run cf:deploy
 
 ## ❤️ 赞助与支持
 
-赞助将用于 60s 的运行与维护，展示于官方主站及使用默认赞助源的 Workers、Docker 等自部署实例首页。每 30 天顶部独占 ¥299、中部轮播 ¥99（限 3 家）、底部文字 ¥29，另有 [90 天优惠](docs/sponsors.md)。有意向欢迎加入 [QQ 群 595941841](https://qm.qq.com/q/RpJXzgfAMG) 沟通。
+赞助用于 60s 的运行与维护。官方主站及 Workers、Docker 等自部署实例的首页统一展示赞助。每 30 天顶部独占 ¥299、中部轮播 ¥99（限 3 家）、底部文字 ¥29，另有 [90 天优惠](docs/sponsors.md)。有意向欢迎加入 [QQ 群 595941841](https://qm.qq.com/q/RpJXzgfAMG) 沟通。
 
 ## 🤝 社区与支持
 
