@@ -1,3 +1,4 @@
-import { app } from './src/app.ts'
+import skillMd from './skills/60s/SKILL.md' with { type: 'text' }
+import { createApp } from './src/app.ts'
 
-export default app
+export default createApp(skillMd)
