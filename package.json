@@ -1,8 +1,8 @@
 {
   "name": "60s-api",
   "type": "module",
-  "version": "3.0.1",
-  "updateTime": "2026/12/27 11:55:00",
+  "version": "3.0.2",
+  "updateTime": "2026/12/30 13:13:03",
   "packageManager": "pnpm@12.26.0",
   "prettier": {
     "printWidth": 120,
