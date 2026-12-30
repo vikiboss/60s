@@ -12,7 +12,7 @@
 - 以上为人民币试运营价格，调价不影响已确认的订单。内容需经审核，拒绝违法、欺诈及恶意推广。展示不代表项目背书。
 - 欢迎加入 [QQ 群 595941841](https://qm.qq.com/q/RpJXzgfAMG) 沟通位置、期望日期和周期，提供名称及 HTTPS 链接。横幅建议使用 1200 × 200 像素图片。
 
-官方主站和 Workers、Docker、Node.js 自部署实例统一使用[赞助名单](https://sponsor.viki.moe/60s/sponsors.json)。实际覆盖取决于各实例运行的版本。赞助仅在首页展示，不影响 API 响应。
+官方主站和 Workers、Docker、Node.js 自部署实例统一使用 [赞助名单](https://sponsor.viki.moe/60s/sponsors.json)。实际覆盖取决于各实例运行的版本。赞助仅在首页展示，不影响 API 响应。
 
 ## 排期检查
 
