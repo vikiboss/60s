@@ -48,6 +48,14 @@
       "url": "https://dogxi.me",
       "start": "2026-12-31",
       "end": "2027-03-31"
+    },
+    {
+      "id": "ohmygame-text",
+      "type": "text",
+      "name": "OhMyGame",
+      "url": "https://ohmygame.ai",
+      "start": "2026-12-31",
+      "end": "2027-01-31"
     }
   ]
 }
