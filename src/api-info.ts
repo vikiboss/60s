@@ -140,9 +140,9 @@ export function renderApiInfoHtml(info: ReturnType<typeof buildApiInfo>, origin:
       @media (prefers-reduced-motion: no-preference) {
         .banner-dots button::after { transition: background-color 150ms ease-out; }
       }
-      .banner a { position: relative; flex: 1; min-width: 0; aspect-ratio: 6 / 1; overflow: hidden; border-radius: 8px; }
+      .banner a { position: relative; flex: 1; min-width: 0; min-height: 32px; overflow: hidden; border-radius: 8px; }
       .sponsor-badge { position: absolute; top: 6%; right: 2.5%; padding: 0 7px; border-radius: 5px; background: #374151; color: #fff; font-size: 11px; line-height: 20px; pointer-events: none; }
-      .banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      .banner img { display: block; width: 100%; height: auto; max-height: 170px; object-fit: cover; }
       .banner-fallback { position: absolute; inset: 0; padding: 0 56px 0 14px; background: #f3f4f6; font-size: 14px; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .banner-dots { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; }
       .banner-dots::before { content: ''; position: absolute; inset: 5px 0; border-radius: 999px; background: #ffffffb3; pointer-events: none; }
