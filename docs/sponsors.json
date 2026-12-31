@@ -2,14 +2,13 @@
   "version": 1,
   "sponsors": [
     {
-      "id": "60s-open-pinned",
+      "id": "ahcaty-pinned",
       "type": "pinned",
       "name": "支持 60s",
-      "url": "https://github.com/vikiboss/60s/blob/main/docs/sponsors.md",
-      "image": "https://shp.qpic.cn/collector//3390fd97-2cd5-4835-899a-2605228c22a3/0",
+      "url": "https://www.ahcaty.com/products",
+      "image": "https://shp.qpic.cn/collector//150440d0-c7f1-4154-8b70-0903beb6434d/0",
       "start": "2026-01-01",
-      "end": "9999-12-31",
-      "isPlaceholder": true
+      "end": "2027-03-31"
     },
     {
       "id": "60s-open-banner",
