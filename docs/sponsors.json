@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sponsors": [
+    {
+      "id": "60s-open-pinned",
+      "type": "pinned",
+      "name": "支持 60s",
+      "url": "https://github.com/vikiboss/60s/blob/main/docs/sponsors.md",
+      "image": "https://shp.qpic.cn/collector//3390fd97-2cd5-4835-899a-2605228c22a3/0",
+      "start": "2026-01-01",
+      "end": "9999-12-31",
+      "isPlaceholder": true
+    },
+    {
+      "id": "60s-open-banner",
+      "type": "banner",
+      "name": "轮播位一",
+      "url": "https://github.com/vikiboss/60s/blob/main/docs/sponsors.md",
+      "image": "https://shp.qpic.cn/collector//4ae7718c-2595-4ed3-a127-66a0670d537d/0",
+      "start": "2026-01-01",
+      "end": "9999-12-31",
+      "isPlaceholder": true
+    },
+    {
+      "id": "60s-open-banner-2",
+      "type": "banner",
+      "name": "轮播位二",
+      "url": "https://github.com/vikiboss/60s/blob/main/docs/sponsors.md",
+      "image": "https://shp.qpic.cn/collector//4ae7718c-2595-4ed3-a127-66a0670d537d/0",
+      "start": "2026-01-01",
+      "end": "9999-12-31",
+      "isPlaceholder": true
+    },
+    {
+      "id": "60s-open-banner-3",
+      "type": "banner",
+      "name": "轮播位三",
+      "url": "https://github.com/vikiboss/60s/blob/main/docs/sponsors.md",
+      "image": "https://shp.qpic.cn/collector//4ae7718c-2595-4ed3-a127-66a0670d537d/0",
+      "start": "2026-01-01",
+      "end": "9999-12-31",
+      "isPlaceholder": true
+    },
+    {
+      "id": "dogxi-text",
+      "type": "text",
+      "name": "Dogxi 的狗窝",
+      "url": "https://dogxi.me",
+      "start": "2026-12-31",
+      "end": "2027-03-31"
+    }
+  ]
+}
