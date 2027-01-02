@@ -104,15 +104,16 @@ function normalizeNews(raw: RawDailyNews): DailyNews {
 
 async function fetchRaw(date: string): Promise<RawDailyNews | null> {
   const urls = [
-    `https://cdn.jsdmirror.com/gh/vikiboss/60s-static-host@main/static/60s/${date}.json`,
+    `https://60s-static.viki.moe/60s/${date}.json`,
     `https://raw.githubusercontent.com/vikiboss/60s-static-host/main/static/60s/${date}.json`,
+    `https://cdn.jsdmirror.com/gh/vikiboss/60s-static-host@main/static/60s/${date}.json`,
   ]
 
   for (const url of urls) {
     try {
       const response = await fetch(url, {
         headers: { 'User-Agent': USER_AGENT },
-        signal: AbortSignal.timeout(3000),
+        signal: AbortSignal.timeout(2000),
       })
 
       if (!response.ok) continue
@@ -153,13 +154,17 @@ export async function getDailyNews(date: string | undefined, forceUpdate: boolea
 }
 
 export async function fetchImage(data: DailyNews): Promise<Uint8Array<ArrayBuffer>> {
-  const urls = [data.image, `https://cdn.jsdmirror.com/gh/vikiboss/60s-static-host@main/static/images/${data.date}.png`]
+  const urls = [
+    data.image,
+    `https://60s-static.viki.moe/images/${data.date}.png`,
+    `https://cdn.jsdmirror.com/gh/vikiboss/60s-static-host@main/static/images/${data.date}.png`,
+  ]
 
   for (const url of urls) {
     try {
       const response = await fetch(url, {
         headers: { 'User-Agent': USER_AGENT },
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(3000),
       })
 
       if (response.ok) return new Uint8Array(await response.arrayBuffer())
